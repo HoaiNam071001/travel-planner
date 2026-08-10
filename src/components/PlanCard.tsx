@@ -43,7 +43,11 @@ export default function PlanCard({
 
   return (
     <Link to={planPath(plan.id)} className="group block">
-      <Card className="relative h-full overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-card-hover">
+      <Card className="relative h-full overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-card-hover">
+        <span
+          aria-hidden
+          className="gradient-brand absolute inset-x-0 top-0 h-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
         <div className="relative flex h-full flex-col">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -62,7 +66,7 @@ export default function PlanCard({
               <h3 className="mt-3 text-lg font-bold leading-snug text-text-primary">{plan.name}</h3>
             </div>
 
-            <div className="flex shrink-0 gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+            <div className="flex shrink-0 gap-1 hover-reveal">
               <IconButton
                 size="sm"
                 tone="brand"

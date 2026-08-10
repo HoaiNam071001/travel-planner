@@ -28,9 +28,25 @@
     "workspace": "Workspace",
     "workspaceTagline": "Modern travel workspace",
     "designSystem": "Design System",
-    "designSystemHint": "Semantic surfaces, subtle gradients, and low-contrast borders are now driving the shell."
+    "designSystemHint": "Semantic surfaces, subtle gradients, and low-contrast borders are now driving the shell.",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "navigation": "Navigation"
   },
   "modal": {
     "closeAriaLabel": "Close modal"
+  },
+  "pwa": {
+    "installTitle": "Install Travel Planner",
+    "installBody": "Add it to your home screen to open it like a real app.",
+    "install": "Install",
+    "later": "Later",
+    "updateTitle": "A new version is ready",
+    "updateBody": "Reload to get the latest version.",
+    "update": "Update",
+    "offline": "You're offline",
+    "backOnline": "Back online",
+    "iosTitle": "Install on iPhone / iPad",
+    "iosBody": "Tap the Share button in Safari, then choose “Add to Home Screen”."
   }
 }

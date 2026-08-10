@@ -35,6 +35,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { useTranslation } from "../../i18n/useAppTranslation";
+import { useIsCompact } from "../../shared/hooks/useMediaQuery";
 import Badge from "../../shared/components/Badge";
 import EmptyState from "../../shared/components/EmptyState";
 import IconButton from "../../shared/components/IconButton";
@@ -78,7 +79,12 @@ import { itemColorInUnit, priceShadeIndex, unitColor, type UnitColor } from "./t
 import { useTimelineDrag, type DragDraft, type DragTarget } from "./timeline/useTimelineDrag";
 import { useRowReorder } from "./timeline/useRowReorder";
 
+/**
+ * Bề rộng cột nhãn chặng. Trên điện thoại phải hẹp lại: 216px trên màn 390px thì phần
+ * gantt chỉ còn ~170px, gần như không đọc được gì.
+ */
 const LABEL_WIDTH = 216;
+const LABEL_WIDTH_COMPACT = 132;
 const HEADER_HEIGHT = 46;
 // Hàng thấp hơn trước (52/34) để nhiều chặng lọt vào khung nhìn hơn — gantt dài
 // vài chục hàng thì chiều cao là thứ đắt nhất.
@@ -215,6 +221,9 @@ export default function PlanTimeline({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullscreen]);
 
+  const isCompact = useIsCompact();
+  const labelWidth = isCompact ? LABEL_WIDTH_COMPACT : LABEL_WIDTH;
+
   const hasWindow = Boolean(plan?.start_date && plan?.end_date);
   const scale = useMemo(
     () => createScale(plan?.start_date ?? "", plan?.end_date ?? "", zoom ?? ZOOM_DEFAULT),
@@ -224,9 +233,9 @@ export default function PlanTimeline({
   // Lần đầu mở: chọn mức zoom vừa đủ để cả kế hoạch lọt trong khung nhìn.
   useLayoutEffect(() => {
     if (zoom !== null || !hasWindow || !plan?.start_date || !plan?.end_date) return;
-    const width = (scrollRef.current?.clientWidth ?? 0) - LABEL_WIDTH;
+    const width = (scrollRef.current?.clientWidth ?? 0) - labelWidth;
     if (width > 0) setZoom(fitZoom(plan.start_date, plan.end_date, width));
-  }, [hasWindow, plan?.start_date, plan?.end_date, zoom]);
+  }, [hasWindow, labelWidth, plan?.start_date, plan?.end_date, zoom]);
 
   // Màu theo vị trí chặng trong `planUnits` (ổn định, không đổi khi chặng chuyển giữa
   // "đã lên lịch" và "chưa xếp") — dùng chung cho gantt lẫn panel phía trên.
@@ -611,7 +620,7 @@ export default function PlanTimeline({
               value={zoom ?? ZOOM_DEFAULT}
               onChange={(value) => setZoom(clampZoom(value))}
               tooltip={{ formatter: (value) => t("planDetail:timeline.pxPerHour", { value: value ?? 0 }) }}
-              className="!my-0 w-28 shrink-0"
+              className="!my-0 w-20 shrink-0 sm:w-28"
             />
             <IconButton
               icon={ZoomIn}
@@ -619,7 +628,7 @@ export default function PlanTimeline({
               aria-label={t("planDetail:timeline.zoomIn")}
               disabled={(zoom ?? ZOOM_DEFAULT) >= ZOOM_MAX}
             />
-            <span className="w-16 shrink-0 text-right text-[11px] text-text-muted tnum">
+            <span className="hidden w-16 shrink-0 text-right text-[11px] text-text-muted tnum sm:block">
               {t("planDetail:timeline.pxPerHour", { value: scale.pxPerHour })}
             </span>
             <IconButton
@@ -644,17 +653,17 @@ export default function PlanTimeline({
             ref={scrollRef}
             className={`scroll-thin overflow-auto ${isFullscreen ? "max-h-[calc(100vh-220px)]" : "max-h-[68vh]"}`}
           >
-            <div className="flex" style={{ width: LABEL_WIDTH + scale.width }}>
+            <div className="flex" style={{ width: labelWidth + scale.width }}>
               {/* --------------------------------------------------- cột nhãn */}
               <div
                 className="sticky left-0 z-30 shrink-0 border-r border-border/10 bg-surface/94 backdrop-blur"
-                style={{ width: LABEL_WIDTH }}
+                style={{ width: labelWidth }}
               >
                 <div
                   className="sticky top-0 z-10 flex items-end border-b border-border/10 bg-surface/94 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted backdrop-blur"
                   style={{ height: HEADER_HEIGHT }}
                 >
-                  Chặng
+                  {t("planDetail:timeline.unitColumn")}
                 </div>
 
                 {rows.map(({ unit, items }, rowIndex) => {
@@ -1229,7 +1238,7 @@ function ReorderGrip({
       tabIndex={-1}
       aria-label={label}
       title={label}
-      className="shrink-0 cursor-grab touch-none rounded text-text-muted opacity-0 transition hover:text-text-primary active:cursor-grabbing group-hover:opacity-100"
+      className="shrink-0 cursor-grab touch-none rounded hover-reveal text-text-muted hover:text-text-primary active:cursor-grabbing"
     >
       <GripVertical className="h-3.5 w-3.5" />
     </span>
@@ -1385,7 +1394,7 @@ function ItemLabel({
       >
         <span className="text-text-muted tnum">{order}.</span> {item.name}
       </button>
-      <span className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+      <span className="flex shrink-0 gap-0.5 hover-reveal">
         <IconButton size="sm" tone="brand" icon={Pencil} onClick={onEdit} aria-label={t("items:card.edit")} />
         <IconButton
           size="sm"
@@ -1468,7 +1477,7 @@ function ExpenseLabel({
       >
         {expense.name}
       </button>
-      <span className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+      <span className="flex shrink-0 gap-0.5 hover-reveal">
         <IconButton size="sm" tone="brand" icon={Pencil} onClick={onEdit} aria-label={t("planDetail:expenses.edit")} />
         <IconButton
           size="sm"
@@ -1815,7 +1824,7 @@ function UnscheduledUnitCard({ unit, color, itemCount, cost, onPointerDown, onEd
           // Chặn pointerdown để bấm nút sửa không bị hiểu nhầm thành bắt đầu kéo thẻ.
           onPointerDown={(event) => event.stopPropagation()}
           aria-label={t("units:card.edit")}
-          className="opacity-0 transition group-hover:opacity-100"
+          className="hover-reveal"
         />
       </div>
 
@@ -1859,7 +1868,7 @@ function LibraryItemCard({ item, onPointerDown, onEdit }: LibraryItemCardProps) 
           onClick={onEdit}
           onPointerDown={(event) => event.stopPropagation()}
           aria-label={t("items:card.edit")}
-          className="opacity-0 transition group-hover:opacity-100"
+          className="hover-reveal"
         />
       </div>
 
@@ -1907,7 +1916,7 @@ function UnscheduledExpenseCard({ expense, color, onPointerDown, onEdit }: Unsch
           onClick={onEdit}
           onPointerDown={(event) => event.stopPropagation()}
           aria-label={t("planDetail:expenses.edit")}
-          className="opacity-0 transition group-hover:opacity-100"
+          className="hover-reveal"
         />
       </div>
 

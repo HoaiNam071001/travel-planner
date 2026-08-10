@@ -38,7 +38,7 @@ export default function UnitCard({
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-[15px] font-bold leading-snug text-text-primary">{unit.name}</h3>
-        <div className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+        <div className="flex shrink-0 gap-0.5 hover-reveal">
           <IconButton size="sm" tone="brand" icon={Pencil} onClick={() => onEdit(unit)} aria-label={t("card.edit")} />
           <IconButton size="sm" icon={Copy} onClick={() => onClone(unit)} aria-label={t("card.clone")} />
           <Popconfirm

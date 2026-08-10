@@ -2,60 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Design system — "vibrant SaaS":
+  brand indigo -> violet -> fuchsia (khớp 2 màu của logo: #3C36A8 + #5AAEFF), nền hơi ngả
+  tím, bề mặt kính mờ + viền sáng, gradient/glow dùng lại qua class chứ không viết tay ở
+  từng file. Mọi màu đi qua biến CSS ở đây -> đổi theme chỉ sửa 1 chỗ.
+*/
 :root {
   color-scheme: light;
-  --color-bg: 240 244 249;
+  --color-bg: 247 248 255;
   --color-surface: 255 255 255;
-  --color-surface-secondary: 226 233 243;
+  --color-surface-secondary: 238 241 253;
   --color-surface-elevated: 255 255 255;
-  --color-text-primary: 30 41 59;
-  --color-text-secondary: 71 85 105;
-  --color-text-muted: 100 116 139;
-  --color-border: 180 192 209;
-  --color-border-hover: 148 163 184;
-  --color-primary: 6 182 212;
-  --color-primary-hover: 8 145 178;
+  --color-text-primary: 19 26 54;
+  --color-text-secondary: 74 85 120;
+  --color-text-muted: 119 128 158;
+  --color-border: 221 226 242;
+  --color-border-hover: 189 197 228;
+  --color-primary: 99 102 241;
+  --color-primary-hover: 79 70 229;
+  --color-accent: 217 70 239;
   --color-success: 16 185 129;
   --color-warning: 245 158 11;
-  --color-danger: 239 68 68;
+  --color-danger: 244 63 94;
   --color-info: 14 165 233;
   --ring-offset: 255 255 255;
-  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.03), 0 6px 16px -10px rgb(15 23 42 / 0.1);
-  --shadow-card-hover: 0 2px 4px -1px rgb(15 23 42 / 0.04), 0 14px 32px -12px rgb(15 23 42 / 0.14);
-  --shadow-pop: 0 8px 16px -4px rgb(15 23 42 / 0.06), 0 28px 56px -20px rgb(15 23 42 / 0.18);
-  --gradient-brand: linear-gradient(135deg, rgb(45 187 204 / 0.92), rgb(14 165 184 / 0.88));
-  --gradient-brand-soft: linear-gradient(135deg, rgb(var(--color-primary) / 0.12), rgb(var(--color-info) / 0.08));
+
+  --shadow-xs: 0 1px 2px 0 rgb(19 26 54 / 0.05);
+  --shadow-card: 0 1px 2px 0 rgb(19 26 54 / 0.04), 0 8px 20px -12px rgb(49 46 129 / 0.18);
+  --shadow-card-hover: 0 2px 6px -1px rgb(19 26 54 / 0.06), 0 18px 40px -16px rgb(79 70 229 / 0.28);
+  --shadow-pop: 0 8px 18px -6px rgb(19 26 54 / 0.1), 0 32px 64px -24px rgb(49 46 129 / 0.34);
+  --shadow-glow: 0 10px 30px -12px rgb(var(--color-primary) / 0.55);
+
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 46%, #d946ef 100%);
+  --gradient-brand-soft: linear-gradient(
+    135deg,
+    rgb(var(--color-primary) / 0.14),
+    rgb(var(--color-accent) / 0.1) 55%,
+    rgb(var(--color-info) / 0.1)
+  );
+  --gradient-hero: linear-gradient(155deg, #1b1547 0%, #221a63 45%, #3b1d6e 100%);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: 6 9 18;
-  --color-surface: 17 25 43;
-  --color-surface-secondary: 24 34 56;
-  --color-surface-elevated: 28 39 64;
-  --color-text-primary: 226 232 240;
-  --color-text-secondary: 212 222 238;
-  --color-text-muted: 145 160 184;
-  --color-border: 62 79 108;
-  --color-border-hover: 84 104 136;
-  --color-primary: 34 211 238;
-  --color-primary-hover: 103 232 249;
+  --color-bg: 7 9 26;
+  --color-surface: 17 21 51;
+  --color-surface-secondary: 24 29 68;
+  --color-surface-elevated: 28 34 80;
+  --color-text-primary: 232 235 250;
+  --color-text-secondary: 195 203 230;
+  --color-text-muted: 143 154 192;
+  --color-border: 51 60 122;
+  --color-border-hover: 78 89 165;
+  --color-primary: 129 140 248;
+  --color-primary-hover: 165 180 252;
+  --color-accent: 232 121 249;
   --color-success: 52 211 153;
   --color-warning: 251 191 36;
-  --color-danger: 248 113 113;
+  --color-danger: 251 113 133;
   --color-info: 56 189 248;
-  --ring-offset: 2 6 23;
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 8px 20px -12px rgb(0 0 0 / 0.55);
-  --shadow-card-hover: 0 2px 4px -1px rgb(0 0 0 / 0.32), 0 16px 36px -14px rgb(0 0 0 / 0.6);
-  --shadow-pop: 0 10px 20px -6px rgb(0 0 0 / 0.4), 0 30px 60px -20px rgb(0 0 0 / 0.65);
+  --ring-offset: 7 9 26;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+  --shadow-card-hover: 0 2px 6px -1px rgb(0 0 0 / 0.4), 0 20px 44px -18px rgb(99 102 241 / 0.5);
+  --shadow-pop: 0 10px 22px -8px rgb(0 0 0 / 0.5), 0 36px 70px -26px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 12px 34px -14px rgb(var(--color-primary) / 0.7);
+
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 46%, #d946ef 100%);
+  --gradient-hero: linear-gradient(155deg, #05061a 0%, #140f3d 48%, #251152 100%);
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
     background-color: rgb(var(--color-bg));
+    /* Không cho kéo bung mép khi dùng như app đã cài (PWA). */
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -63,6 +87,8 @@
     background-color: rgb(var(--color-bg));
     color: rgb(var(--color-text-primary));
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* Chặn cuộn ngang do 1 phần tử tràn — bug hay gặp nhất trên mobile. */
+    overflow-x: hidden;
     transition:
       background-color 180ms ease,
       color 180ms ease;
@@ -77,15 +103,41 @@
   }
 
   ::selection {
-    background-color: rgb(var(--color-primary) / 0.18);
+    background-color: rgb(var(--color-primary) / 0.2);
     color: rgb(var(--color-text-primary));
   }
 
   *:focus-visible {
     outline: none;
     box-shadow:
-      0 0 0 2px rgb(var(--color-primary) / 0.4),
+      0 0 0 2px rgb(var(--color-primary) / 0.45),
       0 0 0 4px rgb(var(--ring-offset));
+  }
+
+  /*
+    iOS Safari tự phóng to trang khi focus vào input có font < 16px. Antd đặt 14px nên
+    mọi form trên iPhone đều bị "nhảy" — ép 16px ở khổ máy nhỏ để tắt hành vi đó.
+  */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea,
+    .ant-input,
+    .ant-input-number-input,
+    .ant-picker-input > input {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -96,31 +148,43 @@
 
   .surface {
     @apply rounded-2xl border;
-    border-color: rgb(var(--color-border) / 0.45);
+    border-color: rgb(var(--color-border) / 0.7);
     background-color: rgb(var(--color-surface) / 0.96);
     box-shadow: var(--shadow-card);
   }
 
   .surface-muted {
     @apply rounded-2xl border;
-    border-color: rgb(var(--color-border) / 0.35);
-    background-color: rgb(var(--color-surface-secondary) / 0.85);
+    border-color: rgb(var(--color-border) / 0.55);
+    background-color: rgb(var(--color-surface-secondary) / 0.8);
   }
 
   .surface-soft {
-    @apply rounded-3xl border backdrop-blur-2xl;
-    border-color: rgb(var(--color-border) / 0.4);
+    @apply rounded-3xl border backdrop-blur-xl;
+    border-color: rgb(var(--color-border) / 0.65);
     background:
-      linear-gradient(180deg, rgb(var(--color-surface-elevated) / 0.95), rgb(var(--color-surface) / 1));
-    box-shadow: var(--shadow-card-hover);
+      linear-gradient(180deg, rgb(var(--color-surface-elevated) / 0.96), rgb(var(--color-surface) / 1));
+    box-shadow: var(--shadow-card);
   }
 
   .surface-highlight {
     @apply rounded-3xl border;
-    border-color: rgb(var(--color-border) / 0.6);
+    border-color: rgb(var(--color-primary) / 0.3);
     background:
-      linear-gradient(135deg, rgb(var(--color-primary) / 0.07), rgb(var(--color-info) / 0.05) 55%, rgb(var(--color-surface-elevated) / 0.98));
+      linear-gradient(
+        135deg,
+        rgb(var(--color-primary) / 0.12),
+        rgb(var(--color-accent) / 0.08) 55%,
+        rgb(var(--color-surface-elevated) / 0.98)
+      );
     box-shadow: var(--shadow-card);
+  }
+
+  /* Kính mờ — dùng cho thanh header/nav nổi trên nội dung cuộn phía dưới. */
+  .glass {
+    @apply border backdrop-blur-xl;
+    border-color: rgb(var(--color-border) / 0.6);
+    background-color: rgb(var(--color-surface-elevated) / 0.82);
   }
 
   .gradient-brand {
@@ -129,6 +193,103 @@
 
   .gradient-brand-soft {
     background-image: var(--gradient-brand-soft);
+  }
+
+  .gradient-hero {
+    background-image: var(--gradient-hero);
+  }
+
+  /* Chữ đổ gradient — chỉ dùng cho tiêu đề lớn, không dùng cho chữ nhỏ (mờ, khó đọc). */
+  .text-gradient {
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glow-brand {
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Viền sáng 1px kiểu "aurora" quanh card nổi bật. */
+  .ring-gradient {
+    position: relative;
+  }
+
+  .ring-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-brand);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Vệt sáng quét ngang khi hover — "lung linh" nhưng không gây phân tâm. */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.28) 50%,
+      transparent 80%
+    );
+    transition: transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .shine:hover::after {
+    transform: translateX(120%);
+  }
+
+  /*
+    Nhóm nút "chỉ hiện khi rê chuột" trên các thẻ. Viết bằng `opacity-0
+    group-hover:opacity-100` thuần Tailwind thì trên điện thoại (không hề có hover) nút
+    sửa/xoá VĨNH VIỄN vô hình -> không thao tác được. Ở đây mặc định là HIỆN, chỉ thiết bị
+    thật sự có chuột mới ẩn đi rồi hiện lại khi hover/focus.
+  */
+  .hover-reveal {
+    opacity: 1;
+    transition: opacity 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-reveal {
+      opacity: 0;
+    }
+
+    .group:hover .hover-reveal,
+    .group\/bar:hover .hover-reveal,
+    .hover-reveal:focus-within,
+    .hover-reveal:hover {
+      opacity: 1;
+    }
+  }
+
+  /* Phản hồi chạm trên mobile (không có hover) — lún nhẹ khi nhấn. */
+  .pressable {
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms ease;
+  }
+
+  .pressable:active {
+    transform: scale(0.975);
   }
 
   .scroll-thin {
@@ -156,9 +317,33 @@
     background-color: rgb(var(--color-border-hover));
   }
 
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .hero-grid {
-    background-image: radial-gradient(rgb(var(--color-text-primary) / 0.05) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
     background-size: 22px 22px;
+  }
+
+  /* Nền "aurora": 2 vệt sáng mờ, đứng yên (blur nặng + animate = tụt fps trên mobile). */
+  .aurora {
+    background-image:
+      radial-gradient(60rem 40rem at 8% -10%, rgb(var(--color-primary) / 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at 100% 0%, rgb(var(--color-accent) / 0.12), transparent 58%);
+  }
+
+  /* Vùng an toàn cho iPhone tai thỏ / thanh gesture khi chạy dạng app đã cài. */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -191,7 +376,7 @@
 .tp-pin__shape {
   @apply block h-6 w-6 rounded-full rounded-bl-none border;
   border-color: rgb(var(--color-surface) / 0.6);
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.35);
+  box-shadow: 0 2px 6px rgb(19 26 54 / 0.35);
   transform: rotate(-45deg);
 }
 
@@ -207,7 +392,7 @@
 .tp-pin-num__shape {
   @apply flex h-7 w-7 items-center justify-center rounded-full rounded-bl-none border;
   border-color: rgb(var(--color-surface) / 0.6);
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.35);
+  box-shadow: 0 2px 6px rgb(19 26 54 / 0.35);
   transform: rotate(-45deg);
 }
 
@@ -222,12 +407,12 @@
 
 .leaflet-tooltip {
   @apply rounded-lg border-none px-2 py-1 text-[11px] font-medium text-white;
-  background-color: rgb(15 23 42);
+  background-color: rgb(23 20 60);
   box-shadow: var(--shadow-pop);
 }
 
 .leaflet-tooltip-top::before {
-  border-top-color: #0f172a;
+  border-top-color: rgb(23 20 60);
 }
 
 .ant-modal-content {
@@ -237,6 +422,24 @@
 
 .ant-modal-title {
   @apply font-display tracking-tight;
+}
+
+/* Modal full-width trên mobile: mặc định antd để width cố định -> tràn ngang màn nhỏ. */
+@media (max-width: 640px) {
+  .ant-modal {
+    max-width: calc(100vw - 16px) !important;
+    margin: 8px auto !important;
+    top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .ant-modal-content {
+    padding: 16px !important;
+  }
+
+  .ant-picker-dropdown .ant-picker-panels {
+    flex-direction: column !important;
+  }
 }
 
 .ant-select-selector,
@@ -252,8 +455,8 @@
 .ant-picker-dropdown .ant-picker-panel-container,
 .ant-dropdown-menu,
 .ant-popover-inner {
-  border-radius: 12px !important;
-  border: 1px solid rgb(var(--color-border) / 0.5);
+  border-radius: 14px !important;
+  border: 1px solid rgb(var(--color-border) / 0.6);
   box-shadow: var(--shadow-card-hover) !important;
 }
 

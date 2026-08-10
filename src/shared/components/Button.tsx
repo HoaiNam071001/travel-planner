@@ -28,7 +28,7 @@ export default function Button({ variant = "default", className = "", ...props }
     <AntButton
       type={TYPE_BY_VARIANT[variant]}
       danger={variant === "danger"}
-      className={`before:!hidden after:!hidden !h-10 !rounded-xl !border !px-4 !text-sm !font-medium !shadow-none !outline-none transition-all duration-200 ${CLASSNAME_BY_VARIANT[variant]} ${className}`}
+      className={`before:!hidden after:!hidden !h-10 !rounded-xl !border-0 !px-4 !text-sm !font-medium !shadow-none !outline-none transition-all duration-200 ${CLASSNAME_BY_VARIANT[variant]} ${className}`}
       {...props}
     />
   );

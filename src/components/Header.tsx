@@ -34,6 +34,12 @@ export default function Header({
     },
     { type: "divider" },
     {
+      key: "home",
+      icon: <Home className="h-4 w-4" />,
+      label: t("common:actions.goHome"),
+      onClick: () => navigate(ROUTES.HOME),
+    },
+    {
       key: "signout",
       danger: true,
       icon: <LogOut className="h-4 w-4" />,
@@ -43,49 +49,74 @@ export default function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-40">
-      <div className="relative px-4 pt-3 sm:px-6 xl:px-7">
-        <div className="flex h-16 items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface-elevated/92 px-4 shadow-xs backdrop-blur-md sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
+      <div className="px-3 pt-3 sm:px-6 xl:px-7">
+        <div className="glass flex h-16 items-center justify-between gap-2 rounded-2xl px-2.5 shadow-xs sm:gap-4 sm:px-4">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={onToggleSidebar}
-              className="hidden rounded-xl p-2.5 text-text-muted transition hover:bg-surface-secondary hover:text-text-primary xl:inline-flex"
-              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="pressable hidden rounded-xl p-2.5 text-text-muted transition hover:bg-surface-secondary hover:text-text-primary xl:inline-flex"
+              aria-label={sidebarCollapsed ? t("common:shell.openMenu") : t("common:shell.closeMenu")}
+              title={sidebarCollapsed ? t("common:shell.openMenu") : t("common:shell.closeMenu")}
             >
-              {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
             </button>
+
+            {/* Dưới xl không có sidebar -> logo phải nằm ở đây, không thì mất hẳn thương hiệu. */}
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.PLANS)}
+              className="pressable flex min-w-0 items-center gap-2 rounded-xl px-1.5 py-2 transition hover:bg-surface-secondary xl:hidden"
+            >
+              <img src="/logo.svg" alt="" className="h-8 w-8 shrink-0" />
+              <span className="truncate font-display text-[15px] font-bold tracking-tight text-text-primary">
+                {t("common:appName")}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => navigate(ROUTES.HOME)}
-              className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-surface-secondary hover:text-text-primary"
+              className="pressable hidden items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-surface-secondary hover:text-text-primary xl:inline-flex"
             >
               <Home className="h-4 w-4 text-primary" />
-              <span className="hidden sm:block">{t("common:actions.goHome")}</span>
+              <span>{t("common:actions.goHome")}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeSwitcher />
             <LanguageSwitcher />
 
             <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: menuItems }}>
               <button
                 type="button"
-                className="group inline-flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition hover:bg-surface-secondary"
+                className="pressable group inline-flex items-center gap-2.5 rounded-xl p-1.5 transition hover:bg-surface-secondary sm:px-2.5 sm:py-2"
                 aria-label={t("navigation:account")}
               >
                 {avatar ? (
-                  <img src={avatar} alt={name} className="h-10 w-10 rounded-xl object-cover" />
+                  <img
+                    src={avatar}
+                    alt=""
+                    className="h-9 w-9 rounded-xl object-cover ring-1 ring-border/60"
+                  />
                 ) : (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[linear-gradient(135deg,rgba(236,72,153,0.92),rgba(190,24,93,0.86))] text-white shadow-xs">
+                  <span className="gradient-brand flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs">
                     <User className="h-4 w-4" />
                   </span>
                 )}
-                <span className="hidden min-w-0 text-left md:block">
-                  <span className="block max-w-[160px] truncate text-sm font-medium text-text-primary">{name}</span>
-                  <span className="block max-w-[180px] truncate text-xs text-text-muted">{user?.email}</span>
+                <span className="hidden min-w-0 text-left lg:block">
+                  <span className="block max-w-[150px] truncate text-sm font-medium text-text-primary">
+                    {name}
+                  </span>
+                  <span className="block max-w-[170px] truncate text-xs text-text-muted">
+                    {user?.email}
+                  </span>
                 </span>
               </button>
             </Dropdown>

@@ -78,6 +78,66 @@ import type { WriteResult } from "../services/types";
 
 type TabKey = "overview" | "build" | "schedule" | "expenses";
 
+/** Kiểu của hàm `t` lấy thẳng từ hook, để prop không phải khai `any`. */
+type Translate = ReturnType<typeof useTranslation>["t"];
+
+/**
+ * Nhóm nút Chia sẻ / Sửa / Xoá của kế hoạch. `compact` (mobile) chỉ hiện icon — 3 nút có
+ * chữ cộng với back link không vừa 1 hàng trên điện thoại.
+ */
+function PlanActions({
+  isOwner,
+  compact = false,
+  onShare,
+  onEdit,
+  onDelete,
+  t,
+}: {
+  isOwner: boolean;
+  compact?: boolean;
+  onShare: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  t: Translate;
+}) {
+  return (
+    <>
+      {isOwner && (
+        <Button
+          icon={<Share2 className="h-4 w-4" />}
+          onClick={onShare}
+          aria-label={compact ? t("planDetail:actions.share") : undefined}
+        >
+          {compact ? null : t("planDetail:actions.share")}
+        </Button>
+      )}
+      <Button
+        icon={<Pencil className="h-4 w-4" />}
+        onClick={onEdit}
+        aria-label={compact ? t("planDetail:actions.edit") : undefined}
+      >
+        {compact ? null : t("planDetail:actions.edit")}
+      </Button>
+      {isOwner && (
+        <Popconfirm
+          title={t("planDetail:deletePlan.title")}
+          description={t("planDetail:deletePlan.description")}
+          okText={t("common:actions.delete")}
+          cancelText={t("common:actions.cancel")}
+          okButtonProps={{ danger: true }}
+          onConfirm={onDelete}
+        >
+          <Button
+            variant="text"
+            icon={<Trash2 className="h-4 w-4" />}
+            aria-label={t("planDetail:deletePlan.ariaLabel")}
+          />
+        </Popconfirm>
+      )}
+    </>
+  );
+}
+
 const TAB_ICONS: { value: TabKey; icon: LucideIcon }[] = [
   { value: "overview", icon: LayoutList },
   { value: "build", icon: SlidersHorizontal },
@@ -548,54 +608,60 @@ export default function PlanDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <Card className="mb-5 flex flex-wrap items-center justify-between gap-3 p-3.5">
-        <Link
-          to={ROUTES.PLANS}
-          className="flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-medium text-text-secondary transition hover:bg-surface-secondary hover:text-text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("planDetail:actions.back")}
-        </Link>
-
-        <Segmented<TabKey>
-          value={tab}
-          onChange={(value) => setSearchParams(value === "overview" ? {} : { tab: value })}
-          options={TAB_ICONS.map(({ value, icon: Icon }) => ({
-            value,
-            label: (
-              <span className="flex items-center gap-1.5 px-1 font-medium">
-                <Icon className="h-4 w-4" />
-                {t(`planDetail:tabs.${value}`)}
-              </span>
-            ),
-          }))}
-        />
-
-        <div className="flex items-center gap-2">
-          {isOwner && (
-            <Button icon={<Share2 className="h-4 w-4" />} onClick={() => setShareOpen(true)}>
-              {t("planDetail:actions.share")}
-            </Button>
-          )}
-          <Button icon={<Pencil className="h-4 w-4" />} onClick={() => setPlanFormOpen(true)}>
-            {t("planDetail:actions.edit")}
-          </Button>
-          {isOwner && (
-            <Popconfirm
-              title={t("planDetail:deletePlan.title")}
-              description={t("planDetail:deletePlan.description")}
-              okText={t("common:actions.delete")}
-              cancelText={t("common:actions.cancel")}
-              okButtonProps={{ danger: true }}
-              onConfirm={handleDeletePlan}
+      {/*
+        Thanh công cụ: 1 hàng ở desktop, tách 2 hàng ở mobile (back + actions ở trên, tabs
+        cuộn ngang ở dưới) — nhét cả back link, 4 tab và 3 nút vào 1 hàng 390px thì tab bị
+        bóp nát và nút tràn ra ngoài.
+      */}
+      <Card className="mb-5 p-2.5 sm:p-3.5">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+          <div className="flex items-center justify-between gap-2 lg:justify-start">
+            <Link
+              to={ROUTES.PLANS}
+              className="pressable flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-medium text-text-secondary transition hover:bg-surface-secondary hover:text-text-primary"
             >
-              <Button
-                variant="text"
-                icon={<Trash2 className="h-4 w-4" />}
-                aria-label={t("planDetail:deletePlan.ariaLabel")}
+              <ArrowLeft className="h-4 w-4" />
+              {t("planDetail:actions.back")}
+            </Link>
+
+            {/* Ở mobile nhóm nút nằm cùng hàng với back; ở desktop nó nhảy sang phải. */}
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <PlanActions
+                isOwner={isOwner}
+                compact
+                onShare={() => setShareOpen(true)}
+                onEdit={() => setPlanFormOpen(true)}
+                onDelete={handleDeletePlan}
+                t={t}
               />
-            </Popconfirm>
-          )}
+            </div>
+          </div>
+
+          <div className="no-scrollbar -mx-0.5 overflow-x-auto px-0.5 lg:mx-0 lg:overflow-visible lg:px-0">
+            <Segmented<TabKey>
+              value={tab}
+              onChange={(value) => setSearchParams(value === "overview" ? {} : { tab: value })}
+              options={TAB_ICONS.map(({ value, icon: Icon }) => ({
+                value,
+                label: (
+                  <span className="flex items-center gap-1.5 px-1 font-medium">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {t(`planDetail:tabs.${value}`)}
+                  </span>
+                ),
+              }))}
+            />
+          </div>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <PlanActions
+              isOwner={isOwner}
+              onShare={() => setShareOpen(true)}
+              onEdit={() => setPlanFormOpen(true)}
+              onDelete={handleDeletePlan}
+              t={t}
+            />
+          </div>
         </div>
       </Card>
 

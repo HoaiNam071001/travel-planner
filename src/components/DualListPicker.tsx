@@ -4,9 +4,6 @@ import { GripVertical, Minus, Plus, Search, X } from "lucide-react";
 import {
   DndContext,
   closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
@@ -16,6 +13,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useDragSensors } from "../shared/hooks/useDragSensors";
 import Input from "../shared/components/Input";
 import type { Id } from "../shared/types/models";
 
@@ -53,7 +51,7 @@ export default function DualListPicker<T extends PickerEntity>({
 }: DualListPickerProps<T>) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useDragSensors();
 
   useEffect(() => {
     setPage(1);

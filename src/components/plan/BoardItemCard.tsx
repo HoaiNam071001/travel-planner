@@ -112,7 +112,7 @@ export default function BoardItemCard({
             bấm nút không bị hiểu nhầm thành bắt đầu kéo thả. */}
         <div
           onPointerDown={(event) => event.stopPropagation()}
-          className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100"
+          className="flex shrink-0 gap-0.5 hover-reveal"
         >
           <MoveMenu itemId={item.id} laneId={laneId} moveTargets={moveTargets} onMoveTo={onMoveTo} />
           <IconButton

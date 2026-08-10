@@ -3,12 +3,10 @@ import { Sparkles, Plus, Search } from "lucide-react";
 import {
   DndContext,
   closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { useDragSensors } from "../shared/hooks/useDragSensors";
 import {
   listItems,
   createItem,
@@ -55,7 +53,7 @@ export default function ItemsPage() {
     cloneFrom: null,
   });
   const [detailItem, setDetailItem] = useState<Item | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useDragSensors();
 
   useEffect(() => {
     void loadData();

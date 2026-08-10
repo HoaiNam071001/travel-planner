@@ -640,6 +640,7 @@ interface TransitionRowProps {
 }
 
 function TransitionRow({ breakMinutes, start, leg }: TransitionRowProps) {
+  const { t } = useTranslation("planDetail");
   const showBreak = breakMinutes > 0 && Boolean(start);
   const showDistance = Boolean(leg && leg.distanceKm > 0.01);
   if (!showBreak && !showDistance) return null;
@@ -664,7 +665,11 @@ function TransitionRow({ breakMinutes, start, leg }: TransitionRowProps) {
 
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-text-muted">
-          {showBreak && <span className="italic">Nghỉ {breakMinutes} phút</span>}
+          {showBreak && (
+            <span className="italic">
+              {t("planDetail:overview.breakMinutes", { count: breakMinutes })}
+            </span>
+          )}
           {showBreak && showDistance && <span className="text-text-muted/70">·</span>}
           {showDistance && leg && (
             <span className="inline-flex items-center gap-1">

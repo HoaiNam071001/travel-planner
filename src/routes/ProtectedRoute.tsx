@@ -9,7 +9,7 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-bg">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background">
         <span className="h-8 w-8 animate-spin rounded-full border-2 border-border/20 border-t-primary" />
         <p className="text-sm text-text-muted">{t("protectedRoute.loading")}</p>
       </div>

@@ -9,7 +9,13 @@
     "description": "Save places, build activities with cost and time windows, group them into trip segments, then arrange the schedule on a single timeline.",
     "ctaAuthed": "Open app",
     "ctaGuest": "Continue with Google",
-    "secondary": "See how it works"
+    "secondary": "See how it works",
+    "highlights": [
+      "Drag to schedule",
+      "Costs roll up",
+      "Share with one link"
+    ],
+    "shotAlt": "The Travel Planner plan workspace"
   },
   "tour": {
     "overview": {
@@ -57,5 +63,34 @@
     "buttonAuthed": "Open app",
     "buttonGuest": "Continue with Google"
   },
-  "footer": "Travel Planner — a personal project for trip planning."
+  "footer": "Travel Planner — a personal project for trip planning.",
+  "features": {
+    "badge": "Features",
+    "title": "Everything a smooth trip needs",
+    "subtitle": "No messy spreadsheets, no notes scattered everywhere — each thing has its place.",
+    "timeline": {
+      "title": "Drag-and-drop timeline",
+      "text": "Schedule every leg and activity by dragging, snapped to 15 minutes."
+    },
+    "cost": {
+      "title": "Costs add themselves up",
+      "text": "Activity prices roll up into legs and then the whole plan — never type a number twice."
+    },
+    "map": {
+      "title": "Map & places",
+      "text": "Paste a Google Maps link to fill in the name and coordinates, then find saved places nearby."
+    },
+    "share": {
+      "title": "Share & co-edit",
+      "text": "Invite travel companions to edit with you, or switch on a public preview link."
+    },
+    "mobile": {
+      "title": "Installs like an app",
+      "text": "Add it to your home screen, run it full screen, and keep browsing on a weak connection."
+    },
+    "theme": {
+      "title": "Light or dark",
+      "text": "Follow the system or pick your own — comfortable to read day and night."
+    }
+  }
 }

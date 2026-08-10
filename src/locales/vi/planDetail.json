@@ -93,7 +93,8 @@
     "expenseGroupScheduled": "{{scheduled}}/{{count}} đã lên lịch",
     "undatedItemTitle": "{{name}} · Kéo để đặt giờ",
     "datedItemTitle": "{{name}} · {{range}}",
-    "inferredTimeSuffix": " (giờ dự kiến)"
+    "inferredTimeSuffix": " (giờ dự kiến)",
+    "unitColumn": "Chặng"
   },
   "overview": {
     "locationsInUnit": "Địa điểm trong \"{{name}}\"",
@@ -121,7 +122,8 @@
     "visitedLocations": "Địa điểm ghé qua",
     "visitedLocationsEmpty": "Các hoạt động trong kế hoạch chưa gắn địa điểm nào.",
     "visitCount": "{{count}} lần",
-    "otherExpenses": "Chi phí khác"
+    "otherExpenses": "Chi phí khác",
+    "breakMinutes": "Nghỉ {{count}} phút"
   },
   "expenses": {
     "title": "Chi phí khác",

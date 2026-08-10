@@ -28,9 +28,25 @@
     "workspace": "Workspace",
     "workspaceTagline": "Modern travel workspace",
     "designSystem": "Design System",
-    "designSystemHint": "Semantic surfaces, subtle gradients, and low-contrast borders are now driving the shell."
+    "designSystemHint": "Semantic surfaces, subtle gradients, and low-contrast borders are now driving the shell.",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "navigation": "Điều hướng"
   },
   "modal": {
     "closeAriaLabel": "Đóng modal"
+  },
+  "pwa": {
+    "installTitle": "Cài Travel Planner",
+    "installBody": "Thêm vào màn hình chính để mở nhanh như một ứng dụng thật.",
+    "install": "Cài đặt",
+    "later": "Để sau",
+    "updateTitle": "Đã có bản mới",
+    "updateBody": "Tải lại để dùng phiên bản mới nhất.",
+    "update": "Cập nhật",
+    "offline": "Đang offline",
+    "backOnline": "Đã có mạng trở lại",
+    "iosTitle": "Cài lên iPhone / iPad",
+    "iosBody": "Bấm nút Chia sẻ ở thanh Safari, rồi chọn “Thêm vào MH chính”."
   }
 }

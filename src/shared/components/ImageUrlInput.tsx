@@ -50,7 +50,7 @@ export default function ImageUrlInput({ value = [], onChange }: ImageUrlInputPro
               <button
                 type="button"
                 onClick={() => handleRemove(index)}
-                className="absolute right-1 top-1 rounded-full bg-surface-elevated/92 p-1 text-text-muted opacity-0 shadow transition group-hover:opacity-100 hover:text-danger"
+                className="absolute right-1 top-1 rounded-full bg-surface-elevated/92 p-1 text-text-muted shadow hover-reveal hover:text-danger"
                 aria-label="Xoa anh"
               >
                 <X className="h-3 w-3" />

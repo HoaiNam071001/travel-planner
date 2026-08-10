@@ -55,7 +55,7 @@ export default function LocationCard({
               aria-label={t("card.focus")}
               title={t("card.focus")}
             />
-            <span className="flex gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+            <span className="flex gap-0.5 hover-reveal">
               <IconButton size="sm" tone="brand" icon={Pencil} onClick={() => onEdit(location)} aria-label={t("card.edit")} />
               <Popconfirm
                 title={t("card.deleteTitle")}

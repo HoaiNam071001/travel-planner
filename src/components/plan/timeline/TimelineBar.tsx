@@ -47,13 +47,19 @@ export default function TimelineBar({
   const showHandles =
     Boolean(onPointerDownStart || onPointerDownEnd) && !preview && width >= HANDLE_MIN_WIDTH;
 
+  /*
+    `touch-none` dưới đây là BẮT BUỘC để kéo được trên điện thoại: engine kéo dùng pointer
+    event thô, mà gantt lại nằm trong khung cuộn 2 chiều — không tắt cử chỉ mặc định thì
+    trình duyệt giành lấy gesture để cuộn và bắn `pointercancel`, cú kéo chết giữa chừng.
+    Vẫn cuộn được bằng cách vuốt ở khoảng trống giữa các thanh.
+  */
   return (
     <div
       title={title}
       onPointerDown={preview ? undefined : onPointerDownBody}
       onClick={preview ? undefined : onClick}
       style={{ left, width }}
-      className={`group/bar absolute inset-y-1 flex select-none items-center overflow-hidden rounded-lg shadow-xs ring-1 transition-shadow ${colorClass} ${
+      className={`group/bar absolute inset-y-1 flex touch-none select-none items-center overflow-hidden rounded-lg shadow-xs ring-1 transition-shadow ${colorClass} ${
         preview ? "pointer-events-none opacity-50" : "cursor-grab active:cursor-grabbing"
       } ${dragging ? "shadow-pop ring-2 ring-primary/35" : "hover:shadow-card"}`}
     >
@@ -67,14 +73,14 @@ export default function TimelineBar({
       {showHandles && (
         <span
           onPointerDown={onPointerDownStart}
-          className="absolute inset-y-0 left-0 w-2 cursor-ew-resize rounded-l-lg bg-white/25 opacity-0 transition group-hover/bar:opacity-100"
+          className="absolute inset-y-0 left-0 w-2 cursor-ew-resize rounded-l-lg bg-white/25 hover-reveal"
           aria-label={t("planDetail:timeline.dragStartHandle")}
         />
       )}
       {showHandles && (
         <span
           onPointerDown={onPointerDownEnd}
-          className="absolute inset-y-0 right-0 w-2 cursor-ew-resize rounded-r-lg bg-white/25 opacity-0 transition group-hover/bar:opacity-100"
+          className="absolute inset-y-0 right-0 w-2 cursor-ew-resize rounded-r-lg bg-white/25 hover-reveal"
           aria-label={t("planDetail:timeline.dragEndHandle")}
         />
       )}

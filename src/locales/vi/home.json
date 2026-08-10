@@ -9,7 +9,13 @@
     "description": "Lưu địa điểm, tạo hoạt động kèm giá và khung giờ, gom thành từng chặng rồi kéo-thả xếp lịch trên một trục thời gian duy nhất.",
     "ctaAuthed": "Vào ứng dụng",
     "ctaGuest": "Tiếp tục với Google",
-    "secondary": "Xem cách hoạt động"
+    "secondary": "Xem cách hoạt động",
+    "highlights": [
+      "Kéo-thả xếp lịch",
+      "Chi phí tự tổng hợp",
+      "Chia sẻ bằng một link"
+    ],
+    "shotAlt": "Giao diện kế hoạch của Travel Planner"
   },
   "tour": {
     "overview": {
@@ -57,5 +63,34 @@
     "buttonAuthed": "Vào ứng dụng",
     "buttonGuest": "Tiếp tục với Google"
   },
-  "footer": "Travel Planner — dự án cá nhân để lên kế hoạch đi chơi."
+  "footer": "Travel Planner — dự án cá nhân để lên kế hoạch đi chơi.",
+  "features": {
+    "badge": "Tính năng",
+    "title": "Đủ thứ cần cho một chuyến đi trơn tru",
+    "subtitle": "Không bảng tính rối rắm, không ghi chú rải rác — mọi thứ nằm đúng chỗ của nó.",
+    "timeline": {
+      "title": "Trục thời gian kéo-thả",
+      "text": "Xếp giờ cho từng chặng và hoạt động bằng cách kéo, snap 15 phút."
+    },
+    "cost": {
+      "title": "Chi phí tự cộng",
+      "text": "Giá từng hoạt động tự dồn lên chặng rồi lên cả kế hoạch, không nhập tay hai lần."
+    },
+    "map": {
+      "title": "Bản đồ & địa điểm",
+      "text": "Dán link Google Maps là có tên và toạ độ, tìm nhanh những nơi đã lưu quanh đây."
+    },
+    "share": {
+      "title": "Chia sẻ & cùng sửa",
+      "text": "Mời bạn đồng hành sửa chung, hoặc bật một link xem trước công khai."
+    },
+    "mobile": {
+      "title": "Cài như ứng dụng",
+      "text": "Thêm vào màn hình chính trên điện thoại, mở toàn màn hình, vẫn xem được khi mạng yếu."
+    },
+    "theme": {
+      "title": "Sáng / tối tuỳ bạn",
+      "text": "Giao diện theo hệ thống hoặc tự chọn, đọc thoải mái cả ngày lẫn đêm."
+    }
+  }
 }

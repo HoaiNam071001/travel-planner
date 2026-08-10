@@ -109,7 +109,7 @@ export default function BoardLane({
         isLibrary
           ? "border-border/12 bg-surface-secondary/72 shadow-card"
           : `${color?.accentBorder ?? "border-border/12"} ${color?.tintBg ?? "bg-surface-elevated/78 shadow-card"}`
-      } ${isOver ? "ring-2 ring-primary/25 ring-offset-2 ring-offset-bg" : ""} ${
+      } ${isOver ? "ring-2 ring-primary/25 ring-offset-2 ring-offset-background" : ""} ${
         isDragging ? "opacity-40" : ""
       }`}
       {...(laneDraggable ? attributes : {})}

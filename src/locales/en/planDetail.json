@@ -93,7 +93,8 @@
     "expenseGroupScheduled": "{{scheduled}}/{{count}} scheduled",
     "undatedItemTitle": "{{name}} · Drag to set a time",
     "datedItemTitle": "{{name}} · {{range}}",
-    "inferredTimeSuffix": " (estimated)"
+    "inferredTimeSuffix": " (estimated)",
+    "unitColumn": "Legs"
   },
   "overview": {
     "locationsInUnit": "Locations in \"{{name}}\"",
@@ -121,7 +122,8 @@
     "visitedLocations": "Visited locations",
     "visitedLocationsEmpty": "No activities in this plan have a location yet.",
     "visitCount": "{{count}}x",
-    "otherExpenses": "Other expenses"
+    "otherExpenses": "Other expenses",
+    "breakMinutes": "{{count}} min break"
   },
   "expenses": {
     "title": "Other expenses",

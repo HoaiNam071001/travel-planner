@@ -18,10 +18,12 @@ và nhiều chặng gộp thành 1 "kế hoạch" (plan) tổng.
   `Cols<T>` trong `database.types.ts` (interface không có index signature ngầm).
 - UI components: Ant Design (`antd`) — Button/Modal/Input/DatePicker dùng qua wrapper ở
   `src/shared/components/`, theme khớp design system ở `src/shared/theme/antdTheme.ts`
-- Design system (xem mục "Design system" bên dưới): neutral **slate**, brand **cyan**
-  khai báo thành thang `brand-*` trong `tailwind.config.js` (`brand-500` = `#06B6D4`);
+- Design system (xem mục "Design system" bên dưới): brand **indigo → violet → fuchsia**
+  (khớp 2 màu của logo), khai báo thành thang `brand-*` trong `tailwind.config.js`
+  (`brand-500` = `#6366F1`) + biến CSS `--color-*` trong `src/index.css`;
   font Inter (body) + Plus Jakarta Sans (`font-display`, cho tiêu đề) + JetBrains Mono
   (`font-mono`, cho số/giờ/toạ độ), load qua Google Fonts ở `index.html`
+- **PWA**: cài được lên màn hình chính, chạy offline ở mức app shell — xem mục "PWA" bên dưới
 - Bản đồ: react-leaflet + leaflet — tile **CARTO Voyager** (mặc định, sáng & sạch hơn OSM
   thô) và **Esri World Imagery** (lớp "Vệ tinh"), cả 2 đều free không cần API key; đổi lớp
   bằng nút nổi trên bản đồ. Pin là `divIcon` tự vẽ (`.tp-pin` trong `src/index.css`)
@@ -35,7 +37,12 @@ và nhiều chặng gộp thành 1 "kế hoạch" (plan) tổng.
   `src/context/AuthContext.tsx` (`useAuth()`), route được bảo vệ bởi
   `src/routes/ProtectedRoute.tsx`
 - Tính khoảng cách/thời gian di chuyển: OpenRouteService API (free key, không cần thẻ tín dụng)
-- Drag & drop: `@dnd-kit/core` + `@dnd-kit/sortable` — 3 chỗ dùng:
+- Drag & drop: `@dnd-kit/core` + `@dnd-kit/sortable` — sensor dùng chung ở
+  `src/shared/hooks/useDragSensors.ts`. ⚠️ **Không dùng `PointerSensor`**: pointer event
+  gộp cả chuột lẫn chạm nên trên điện thoại vuốt để cuộn bị hiểu thành kéo (hoặc trình
+  duyệt giành gesture rồi bắn `pointercancel` làm hỏng cú kéo). Thay bằng `MouseSensor`
+  (kéo sau 5px) + `TouchSensor` (**giữ 220ms** mới vào chế độ kéo, nên vuốt nhanh vẫn cuộn
+  bình thường). 3 chỗ dùng:
   1. lưới trang Hoạt động (`ItemsPage`, `rectSortingStrategy`),
   2. cột "đã chọn" của `DualListPicker` (`verticalListSortingStrategy`),
   3. **Plan Builder** (`src/components/plan/PlanBoard.tsx`) — board nhiều lane, **2 chế độ
@@ -61,16 +68,34 @@ và nhiều chặng gộp thành 1 "kế hoạch" (plan) tổng.
 
 ## Design system
 
-Hướng thiết kế: **light SaaS** (nền `slate-50`, card trắng bo 16px, shadow nhiều lớp rất
-nhẹ) + **hero tối** (gradient `slate-950` → `brand-800`, phủ `.hero-grid`) cho phần Tổng
-quan kế hoạch và cột trái trang đăng nhập.
+Hướng thiết kế: **vibrant SaaS** — nền sáng ngả tím (`#F7F8FF`), card trắng bo 16-24px,
+gradient brand **indigo → violet → fuchsia** cho mọi điểm nhấn, cộng **hero tối** (
+`.gradient-hero`, phủ `.hero-grid`) cho landing page, cột trái trang đăng nhập và phần
+Tổng quan kế hoạch. Có đủ 2 theme sáng/tối, chọn qua `ThemeSwitcher` (`system` mặc định).
 
-- `tailwind.config.js` — thang màu `brand-*`, shadow `xs`/`card`/`card-hover`/`pop`,
-  animation `fade-in`/`fade-up`/`scale-in`, 3 font family.
-- `src/index.css` — base (nền, `h1..h4` tự dùng `font-display`, focus ring brand) + các
-  class dùng lại: `.surface` (card trắng chuẩn), `.surface-muted`, `.scroll-thin`
-  (thanh cuộn mảnh cho các cột của Plan Builder), `.hero-grid`, `.tnum` (tabular figures
-  cho mọi con số: giá/giờ/toạ độ).
+- `src/index.css` là **nguồn sự thật duy nhất của màu**: mọi màu khai báo thành biến CSS
+  `--color-*` (dạng `R G B` để Tailwind ghép được alpha), theme tối ghi đè trong
+  `[data-theme="dark"]`. `src/theme/themeTokens.ts` là **bản sao bằng hex** của bộ biến
+  đó cho antd (antd không đọc được biến CSS) — **sửa 1 bên phải sửa bên kia**.
+- `tailwind.config.js` — map biến CSS thành tên semantic (`bg-surface`, `text-text-muted`,
+  `border-border`, `bg-primary`, `bg-accent`...), thang `brand-*` tĩnh, shadow
+  `xs`/`card`/`card-hover`/`pop`/`glow`, animation, breakpoint phụ `xs` (360px).
+- ⚠️ **Thang `opacity` đã mở full 0..100** trong `tailwind.config.js`. Mặc định Tailwind
+  chỉ có 0/5/10/20/25/…/100, nên những class kiểu `bg-primary/8`, `border-border/12`,
+  `bg-surface-elevated/84` **không sinh ra CSS nào cả** — phần tử mất trắng nền/viền chứ
+  không phải mờ đi. Trước đây có 122 class như vậy nằm rải rác. **Đừng bỏ phần
+  `opacity` này đi.**
+- Class dùng lại trong `src/index.css`: `.surface` / `.surface-muted` / `.surface-soft` /
+  `.surface-highlight` (các mức card), `.glass` (thanh nổi có backdrop-blur: header, nav
+  dưới), `.gradient-brand` / `.gradient-brand-soft` / `.gradient-hero`, `.text-gradient`,
+  `.ring-gradient` (viền 1px gradient), `.shine` (vệt sáng quét khi hover), `.aurora`
+  (nền 2 vệt sáng mờ), `.glow-brand`, `.pressable` (lún nhẹ khi nhấn — phản hồi cho
+  mobile), `.hover-reveal`, `.scroll-thin`, `.no-scrollbar`, `.hero-grid`, `.tnum`,
+  `.safe-top` / `.safe-bottom`.
+- ⚠️ **`.hover-reveal` thay cho `opacity-0 group-hover:opacity-100`**: viết kiểu Tailwind
+  thuần thì trên điện thoại (không có hover) nút sửa/xoá trên thẻ **vĩnh viễn vô hình**,
+  không thao tác được. `.hover-reveal` mặc định HIỆN, chỉ ẩn trong
+  `@media (hover: hover) and (pointer: fine)`.
 - Quy ước: **không** viết lại chuỗi `rounded-... border-... shadow-...` dài ở từng file —
   dùng `.surface` hoặc primitive dưới đây.
 
@@ -90,6 +115,10 @@ quan kế hoạch và cột trái trang đăng nhập.
   modal), `IconButton` (nút icon nhỏ trên card, `forwardRef` nên dùng được làm trigger
   của `Popconfirm`/`Dropdown`). Luôn ưu tiên dùng lại thay vì viết `<button>`/`<span>` thô
   hoặc import thẳng từ `antd`.
+- `src/shared/hooks/` — hook dùng chung: `useDragSensors` (sensor dnd-kit, xem mục
+  "Drag & drop"), `useMediaQuery`/`useIsCompact` (chỉ dùng khi kích thước phải vào **tính
+  toán** — vd bề rộng cột nhãn gantt tham gia công thức pixel↔thời gian; còn lại cứ dùng
+  breakpoint của Tailwind trong `className`).
 - `src/shared/utils/format.ts` — **nơi duy nhất** định dạng hiển thị: `formatPrice`,
   `formatPriceShort`, `formatDate`, `formatTime`, `formatDateRange`, `formatDateTimeRange`,
   `formatDuration`, `formatDistance`, `dayCount`. Trước đây mỗi card tự viết lại
@@ -121,9 +150,15 @@ quan kế hoạch và cột trái trang đăng nhập.
   gán đã làm bằng kéo-thả.
 - `src/context/AuthContext.tsx` — `AuthProvider` + `useAuth()`, theo dõi session qua
   `supabase.auth.onAuthStateChange`.
-- `src/layouts/AppLayout.tsx` + `src/components/Header.tsx` — layout chung cho mọi trang đã
-  đăng nhập: header sticky nền mờ (`backdrop-blur`), nav dạng segmented pill, avatar mở
-  `Dropdown` (tên/email + đăng xuất).
+- `src/layouts/AppLayout.tsx` + `src/components/Header.tsx` + `src/components/AppSidebar.tsx`
+  + `src/components/BottomNav.tsx` — layout chung cho mọi trang đã đăng nhập.
+  **Điều hướng chia theo khổ màn hình, phải có ĐỦ CẢ HAI**: `AppSidebar` chỉ hiện từ `xl`
+  trở lên (`hidden xl:flex`), còn dưới `xl` là `BottomNav` cố định ở đáy. Bỏ 1 trong 2 thì
+  có khổ máy không còn cách nào chuyển trang (đúng lỗi đã từng có: mobile không có nav).
+  `main` phải chừa `pb-24` dưới `xl` cho `BottomNav` khỏi che nội dung. Danh sách điểm đến
+  dùng chung ở `src/shared/constants/nav.ts` (`NAV_ITEMS`).
+  Header: sticky nền mờ (`.glass`), có logo+tên app ở khổ nhỏ (vì sidebar bị ẩn), nút
+  thu/mở sidebar ở desktop, `ThemeSwitcher` + `LanguageSwitcher` + avatar mở `Dropdown`.
 - `src/pages/*` — 1 file/trang, map với route trong `App.tsx`. Container chuẩn của trang:
   `mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6`.
 - `src/components/plan/` — các mảnh của trang chi tiết kế hoạch (`PlanOverview`,
@@ -137,8 +172,12 @@ quan kế hoạch và cột trái trang đăng nhập.
   phút, trả `draft` để vẽ preview), `useRowReorder.ts` (kéo tay cầm ở cột nhãn để sắp lại
   `order_index`; **không** dùng dnd-kit vì mỗi hàng nằm ở 2 nhánh DOM — nhãn cột trái +
   thanh ở canvas — nên chỉ tính ra 1 mảng id rồi cho cả 2 cột cùng render theo nó),
-  `TimelineBar.tsx` (thanh có 2 mép resize), `colors.ts` (bảng màu chặng + `priceShadeIndex()`
-  quy giá ra 1 trong 4 sắc thái đậm dần).
+  `TimelineBar.tsx` (thanh có 2 mép resize — ⚠️ phải giữ class `touch-none` trên thanh,
+  không thì trên điện thoại trình duyệt giành gesture để cuộn và bắn `pointercancel`, kéo
+  không bao giờ ăn), `colors.ts` (bảng màu chặng + `priceShadeIndex()` quy giá ra 1 trong
+  4 sắc thái đậm dần). Cột nhãn rộng `LABEL_WIDTH` 216px, thu còn `LABEL_WIDTH_COMPACT`
+  132px dưới `lg` (216px trên màn 390px thì phần gantt gần như không còn chỗ) — giá trị
+  này đi vào cả `fitZoom()` nên dùng biến `labelWidth`, đừng hardcode lại.
 - `src/components/DualListPicker.tsx` — UI 2 cột "chọn + sắp thứ tự" dùng chung cho
   `ItemFormModal` (chọn địa điểm) và `UnitFormModal` (chọn hoạt động): trái là danh sách
   nguồn có search + `Pagination` (5 dòng/trang), phải là danh sách đã chọn kéo-thả sắp xếp
@@ -154,6 +193,36 @@ quan kế hoạch và cột trái trang đăng nhập.
   regex (không gọi mạng); `src/services/mapsLink.service.ts` gọi Edge Function
   `resolve-maps-link` để theo redirect của link rút gọn `maps.app.goo.gl/...` trước, rồi mới
   parse — dùng ở `LocationFormModal` (ô "Dán link Google Maps").
+
+## PWA (cài được lên điện thoại, chạy offline mức app shell)
+
+Làm tay, **không dùng `vite-plugin-pwa`** (khỏi thêm dependency + đổi build config):
+
+- `public/manifest.webmanifest` — `display: standalone`, `start_url: /plans`, theme màu
+  brand, 4 icon (192/512 thường + 192/512 maskable) + shortcut Kế hoạch/Địa điểm.
+- `public/icons/*` — sinh từ `public/logo.svg` đặt trên nền gradient brand.
+- `public/sw.js` — service worker viết tay. Chiến lược: **network-first cho điều hướng**
+  (deploy mới tới được máy người dùng ngay, hỏng mạng thì trả app shell trong cache),
+  **cache-first cho `/assets/*`** (Vite băm hash nên nội dung bất biến),
+  stale-while-revalidate cho ảnh/icon. **Tuyệt đối không đụng vào request khác origin**
+  (Supabase, tile bản đồ) và request không phải GET — cache nhầm data Supabase còn tệ hơn
+  là không có offline.
+- `src/pwa/serviceWorker.ts` — đăng ký SW. ⚠️ Gọi **1 lần trong `main.tsx`**, KHÔNG đặt
+  trong component: từng để trong `PwaBanners` (chỉ mount ở trang chủ + layout đã đăng
+  nhập) nên vào thẳng `/login` là SW không bao giờ được đăng ký.
+- `src/pwa/usePwa.ts` — `useInstallPrompt` (bắt `beforeinstallprompt`, nhớ lựa chọn "để
+  sau" trong localStorage), `useServiceWorker` (báo có bản mới), `useOnlineStatus`.
+- `src/components/PwaBanners.tsx` — 3 banner ở đáy: mất mạng / có bản mới / mời cài
+  (iOS không có API cài nên chỉ hướng dẫn "Thêm vào MH chính"). Prop `aboveBottomNav` để
+  không nằm đè lên `BottomNav` khi ở trong app.
+- `index.html` — `viewport-fit=cover` + các thẻ `apple-mobile-web-app-*`; CSS dùng
+  `env(safe-area-inset-*)` (`.safe-top`/`.safe-bottom`, padding của `Header`/`BottomNav`).
+- Mobile: `index.css` ép `font-size: 16px` cho input dưới 640px (iOS Safari tự phóng to
+  trang khi focus vào input nhỏ hơn 16px), và có CSS cho antd Modal full-width ở khổ nhỏ.
+
+Kiểm tra nhanh sau khi build: `vite preview` rồi mở DevTools → Application → Service
+Workers (phải thấy `sw.js` activated + 2 cache `tp-shell-v1`, `tp-assets-v1`). Đổi logic
+trong `sw.js` thì **tăng `VERSION`**, không thì cache cũ không bị dọn.
 
 ## Data model (Postgres, xem `supabase/schema.sql`)
 

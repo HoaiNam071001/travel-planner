@@ -5,15 +5,13 @@ import {
   DndContext,
   DragOverlay,
   MeasuringStrategy,
-  PointerSensor,
   closestCenter,
   closestCorners,
-  useSensor,
-  useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
+import { useDragSensors } from "../../shared/hooks/useDragSensors";
 import {
   Inbox,
   Plus,
@@ -91,7 +89,7 @@ export default function PlanBoard({
   const [mode, setMode] = useState<BoardMode>("unit");
   const [activeId, setActiveId] = useState<Id | null>(null);
   const [librarySearch, setLibrarySearch] = useState("");
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useDragSensors();
 
   const totals = useMemo(() => planTotals(planUnits, itemsByUnit), [planUnits, itemsByUnit]);
 

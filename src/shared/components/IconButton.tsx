@@ -29,7 +29,9 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
   },
   ref
 ) {
-  const box = size === "sm" ? "h-6 w-6" : "h-7 w-7";
+  // Vùng chạm tối thiểu trên điện thoại: nút 24-28px là quá nhỏ để bấm trúng bằng ngón
+  // tay, nên nới ra ở khổ nhỏ và chỉ thu lại ở desktop (nơi có con trỏ chuột chính xác).
+  const box = size === "sm" ? "h-8 w-8 sm:h-6 sm:w-6" : "h-9 w-9 sm:h-7 sm:w-7";
   const glyph = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
 
   return (
@@ -40,7 +42,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
         if (stopPropagation) event.stopPropagation();
         onClick?.(event);
       }}
-      className={`flex ${box} shrink-0 items-center justify-center rounded-lg transition disabled:cursor-default disabled:hover:bg-transparent ${TONES[tone]} ${className}`}
+      className={`pressable flex ${box} shrink-0 items-center justify-center rounded-lg transition disabled:cursor-default disabled:hover:bg-transparent ${TONES[tone]} ${className}`}
       {...props}
     >
       <Icon className={glyph} />

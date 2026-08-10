@@ -75,7 +75,7 @@ export default function ItemCard({
             <h3 className="min-w-0 text-[15px] font-bold leading-snug text-text-primary">{item.name}</h3>
           </div>
 
-          <div className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+          <div className="flex shrink-0 gap-0.5 hover-reveal">
             <IconButton size="sm" tone="brand" icon={Pencil} onClick={() => onEdit(item)} aria-label={t("card.edit")} />
             <IconButton size="sm" icon={Copy} onClick={() => onClone(item)} aria-label={t("card.clone")} />
             <Popconfirm

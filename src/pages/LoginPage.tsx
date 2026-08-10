@@ -21,29 +21,29 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-bg lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-surface-secondary/40 p-12 lg:flex lg:flex-col lg:justify-between">
+    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+      <div className="gradient-hero relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgb(var(--color-primary)/0.1),transparent_28%),radial-gradient(circle_at_bottom_left,rgb(var(--color-info)/0.08),transparent_24%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(129,140,248,0.35),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(217,70,239,0.28),transparent_46%)]"
         />
-        <div aria-hidden className="hero-grid absolute inset-0 opacity-60" />
+        <div aria-hidden className="hero-grid absolute inset-0 opacity-70" />
 
-        <div className="relative flex items-center gap-2.5 text-text-primary">
+        <div className="relative flex items-center gap-2.5 text-white">
           <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0" />
           <span className="font-display text-[15px] font-bold tracking-tight">Travel Planner</span>
         </div>
 
         <div className="relative">
-          <h2 className="max-w-md font-display text-4xl font-extrabold leading-[1.15] text-text-primary">
+          <h2 className="max-w-md font-display text-4xl font-extrabold leading-[1.15] text-white">
             {t("login.headline")}
           </h2>
           <ul className="mt-8 space-y-3.5">
             {HIGHLIGHT_KEYS.map((key) => {
               const Icon = HIGHLIGHT_ICONS[key];
               return (
-                <li key={key} className="flex items-start gap-3 text-sm text-text-secondary">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <li key={key} className="flex items-start gap-3 text-sm text-white/75">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                   {t(`login.highlights.${key}`)}
@@ -53,12 +53,13 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-text-muted">{t("login.security")}</p>
+        <p className="relative text-xs text-white/50">{t("login.security")}</p>
       </div>
 
-      <div className="flex items-center justify-center px-6 py-16">
-        <div className="surface-soft w-full max-w-sm animate-fade-up p-7">
-          <img src="/logo.svg" alt="" className="mb-7 h-12 w-12 lg:hidden" />
+      <div className="relative flex items-center justify-center px-5 py-14 sm:px-6">
+        <div aria-hidden className="aurora pointer-events-none absolute inset-0" />
+        <div className="surface-soft ring-gradient relative w-full max-w-sm animate-fade-up p-6 sm:p-7">
+          <img src="/logo.svg" alt="" className="mb-6 h-12 w-12 lg:hidden" />
 
           <h1 className="text-2xl font-bold text-text-primary">{t("login.welcome")}</h1>
           <p className="mt-1.5 text-sm text-text-secondary">{t("login.subtitle")}</p>
