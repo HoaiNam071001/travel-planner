@@ -419,6 +419,10 @@ Edge Function):
      "Chưa gắn chặng" + ô search debounce 300ms lọc ở tầng Postgres. Bộ lọc chặng nếu có
      thì **thắng** bộ lọc kế hoạch (nó vốn đã nằm trong các kế hoạch đó); chip "Chưa gắn
      chặng" loại trừ 2 cái kia.
+     ⚠️ Hàng lọc nằm trong `PageHeader` — Card đó `overflow-hidden` nên thứ gì rộng quá
+     bị **cắt mất chứ không cuộn được**. Vì vậy `Segmented` (3 mức nhóm, antd không cho
+     xuống dòng) phải bọc trong khung `no-scrollbar overflow-x-auto`, và ô search dùng
+     `w-full sm:w-[210px]` chứ đừng ép `style={{ width }}` cứng.
    - **Phân trang**: `listItemsPage` + `IntersectionObserver` trên ô mồi cuối lưới
      (`ITEMS_PAGE_SIZE = 12`); mỗi lần đổi bộ lọc là 1 "phiên" (`requestRef`), phản hồi
      của phiên cũ bị bỏ qua. Nhãn chặng/kế hoạch nạp theo nhu cầu bằng

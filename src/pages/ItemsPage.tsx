@@ -392,18 +392,37 @@ export default function ItemsPage() {
           </Button>
         }
       >
+        {/*
+          Hàng lọc phải chịu được khổ 360px: `PageHeader` là Card `overflow-hidden` nên
+          bất cứ thứ gì rộng quá đều bị CẮT chứ không cuộn được. Vì thế `Segmented` (3 mức
+          nhóm, không tự xuống dòng) nằm trong khung cuộn ngang riêng, còn ô search xuống
+          hàng và chiếm trọn chiều ngang ở mobile thay vì ép cứng 210px.
+        */}
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Segmented<GroupMode>
-              value={groupMode}
-              onChange={setGroupMode}
-              options={[
-                { value: "none", label: <SegmentLabel icon={Layers}>{t("items:group.none")}</SegmentLabel> },
-                { value: "plan", label: <SegmentLabel icon={MapIcon}>{t("items:group.plan")}</SegmentLabel> },
-                { value: "unit", label: <SegmentLabel icon={RouteIcon}>{t("items:group.unit")}</SegmentLabel> },
-              ]}
-            />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="no-scrollbar -mx-0.5 max-w-full overflow-x-auto px-0.5 sm:mx-0 sm:px-0">
+              <Segmented<GroupMode>
+                value={groupMode}
+                onChange={setGroupMode}
+                options={[
+                  { value: "none", label: <SegmentLabel icon={Layers}>{t("items:group.none")}</SegmentLabel> },
+                  { value: "plan", label: <SegmentLabel icon={MapIcon}>{t("items:group.plan")}</SegmentLabel> },
+                  { value: "unit", label: <SegmentLabel icon={RouteIcon}>{t("items:group.unit")}</SegmentLabel> },
+                ]}
+              />
+            </div>
 
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("items:searchPlaceholder")}
+              prefix={<Search className="h-3.5 w-3.5 text-text-muted" />}
+              allowClear
+              className="w-full sm:ml-auto sm:w-[210px]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <MultiSelectFilter
               label={t("items:filters.plans")}
               icon={MapIcon}
@@ -428,28 +447,18 @@ export default function ItemsPage() {
               {t("items:filters.unassignedShort")}
             </FilterChip>
 
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("items:searchPlaceholder")}
-              prefix={<Search className="h-3.5 w-3.5 text-text-muted" />}
-              allowClear
-              className="ml-auto"
-              style={{ width: 210 }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-            <span className="tnum">{t("items:counts.shown", { loaded: items.length, total })}</span>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="font-medium text-primary transition hover:underline"
-              >
-                {t("items:filters.clear")}
-              </button>
-            )}
+            <span className="ml-auto flex items-center gap-2 text-xs text-text-muted">
+              <span className="tnum">{t("items:counts.shown", { loaded: items.length, total })}</span>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="font-medium text-primary transition hover:underline"
+                >
+                  {t("items:filters.clear")}
+                </button>
+              )}
+            </span>
           </div>
         </div>
       </PageHeader>

@@ -100,8 +100,9 @@ export default function MultiSelectFilter({
     onChange(value.includes(option.id) ? value.filter((id) => id !== option.id) : [...value, option.id]);
   }
 
+  // Bề rộng cố định 268px + padding của Popover tràn khỏi màn 360px -> kẹp theo viewport.
   const content = (
-    <div className="w-[268px]">
+    <div className="w-[min(268px,calc(100vw-64px))]">
       <Input
         value={search}
         onChange={(event) => setSearch(event.target.value)}
@@ -198,7 +199,6 @@ export default function MultiSelectFilter({
       trigger="click"
       placement="bottomLeft"
       content={content}
-      styles={{ content: { padding: 12 } }}
     >
       <button
         type="button"
