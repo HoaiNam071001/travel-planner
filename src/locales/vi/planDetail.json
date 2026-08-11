@@ -123,7 +123,9 @@
     "visitedLocationsEmpty": "Các hoạt động trong kế hoạch chưa gắn địa điểm nào.",
     "visitCount": "{{count}} lần",
     "otherExpenses": "Chi phí khác",
-    "breakMinutes": "Nghỉ {{count}} phút"
+    "breakMinutes": "Nghỉ {{count}} phút",
+    "routeBetweenLocations": "Đường đi \"{{from}}\" → \"{{to}}\"",
+    "viewLegRoute": "Xem đường đi"
   },
   "expenses": {
     "title": "Chi phí khác",

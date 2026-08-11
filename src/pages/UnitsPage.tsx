@@ -12,13 +12,15 @@ import { listPlans } from "../services/plans.service";
 import { listUnitTypes, createUnitType, deleteUnitType } from "../services/unitTypes.service";
 import { useTranslation } from "../i18n/useAppTranslation";
 import { groupItemsByUnit, unitStats } from "../shared/utils/planStats";
-import type { Id, Item, Plan, Unit, UnitType } from "../shared/types/models";
+import type { Id, Item, ItemLocation, Plan, Unit, UnitType } from "../shared/types/models";
 import Button from "../shared/components/Button";
 import EmptyState from "../shared/components/EmptyState";
 import PageHeader from "../shared/components/PageHeader";
 import UnitCard from "../components/UnitCard";
 import UnitFormModal from "../components/UnitFormModal";
 import UnitDetailModal from "../components/UnitDetailModal";
+import ItemDetailModal from "../components/ItemDetailModal";
+import LocationDetailModal from "../components/LocationDetailModal";
 import UnitTypeFilterBar from "../components/UnitTypeFilterBar";
 
 interface FormModalState {
@@ -47,6 +49,9 @@ export default function UnitsPage() {
     previousItemIds: [],
   });
   const [detailUnit, setDetailUnit] = useState<Unit | null>(null);
+  // Xem xuyên xuống từ chặng: chặng -> hoạt động -> địa điểm (đều chỉ-xem).
+  const [detailItem, setDetailItem] = useState<Item | null>(null);
+  const [detailLocation, setDetailLocation] = useState<ItemLocation | null>(null);
   const [typeFilter, setTypeFilter] = useState<Id | null>(null);
 
   useEffect(() => {
@@ -255,6 +260,24 @@ export default function UnitsPage() {
         onClose={() => setDetailUnit(null)}
         onEdit={openEditModal}
         onClone={openCloneModal}
+        onOpenItem={setDetailItem}
+      />
+
+      <ItemDetailModal
+        open={!!detailItem}
+        item={detailItem}
+        unitName={detailItem?.unit_id ? (units.find((u) => u.id === detailItem.unit_id)?.name ?? null) : null}
+        planName={
+          detailUnit?.plan_id ? (planNameById.get(detailUnit.plan_id) ?? null) : null
+        }
+        onClose={() => setDetailItem(null)}
+        onOpenLocation={setDetailLocation}
+      />
+
+      <LocationDetailModal
+        open={!!detailLocation}
+        location={detailLocation}
+        onClose={() => setDetailLocation(null)}
       />
     </div>
   );

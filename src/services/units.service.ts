@@ -1,11 +1,15 @@
 import { supabase } from "../lib/supabaseClient";
 import { TABLES } from "../shared/constants/tables";
+import { escapeLike } from "../shared/utils/escapeLike";
 import { DEFAULT_UNIT_DURATION_MINUTES } from "../shared/utils/schedule";
 import type { Id, IsoDateTime, Unit, UnitRow } from "../shared/types/models";
 import { assignItemsToUnit, unassignItemsFromUnit } from "./items.service";
-import type { ListResult, QueryResult, ServiceError, WriteResult } from "./types";
+import type { ListResult, PageResult, QueryResult, ServiceError, WriteResult } from "./types";
 
 const SELECT_WITH_TYPE = "*, unit_type:unit_types(id, name)";
+
+/** Danh sách nguồn của bộ lọc chặng (`MultiSelectFilter`) — cuộn/tải thêm theo trang. */
+export const UNITS_PAGE_SIZE = 10;
 
 export interface UnitInput {
   name: string;
@@ -32,6 +36,56 @@ export async function listUnits(): Promise<ListResult<Unit>> {
     .from(TABLES.UNITS)
     .select<string, Unit>(SELECT_WITH_TYPE)
     .order("order_index", { ascending: true });
+}
+
+export interface ListUnitsParams {
+  /** Tìm theo tên (không phân biệt hoa thường), lọc ở tầng Postgres. */
+  search?: string;
+  /** Chỉ lấy chặng thuộc các kế hoạch này — mảng rỗng/undefined = không lọc. */
+  planIds?: Id[];
+  offset?: number;
+  limit?: number;
+}
+
+/** Chặng có phân trang + tìm theo tên — dùng cho bộ lọc của trang Hoạt động. */
+export async function listUnitsPage({
+  search = "",
+  planIds,
+  offset = 0,
+  limit = UNITS_PAGE_SIZE,
+}: ListUnitsParams = {}): Promise<QueryResult<PageResult<Unit>>> {
+  let query = supabase
+    .from(TABLES.UNITS)
+    .select<string, Unit>(SELECT_WITH_TYPE, { count: "exact" })
+    .order("order_index", { ascending: true })
+    .order("created_at", { ascending: true })
+    .range(offset, offset + limit - 1);
+
+  const keyword = search.trim();
+  if (keyword) query = query.ilike("name", `%${escapeLike(keyword)}%`);
+  if (planIds?.length) query = query.in("plan_id", planIds);
+
+  const { data, error, count } = await query;
+  if (error) return { data: null, error };
+
+  const total = count ?? 0;
+  return { data: { rows: data ?? [], total, hasMore: offset + (data?.length ?? 0) < total }, error: null };
+}
+
+/** Chỉ các chặng được nêu tên — lấy nhãn cho những hoạt động vừa tải ở trang Hoạt động. */
+export async function listUnitsByIds(ids: Id[]): Promise<ListResult<Unit>> {
+  if (!ids.length) return { data: [], error: null };
+  return supabase.from(TABLES.UNITS).select<string, Unit>(SELECT_WITH_TYPE).in("id", ids);
+}
+
+/**
+ * Id của mọi chặng thuộc các kế hoạch đã chọn. Lọc hoạt động "theo kế hoạch" phải đi
+ * qua bước này vì `items` chỉ có `unit_id` — supabase-js không viết được subquery.
+ */
+export async function listUnitIdsForPlans(planIds: Id[]): Promise<QueryResult<Id[]>> {
+  if (!planIds.length) return { data: [], error: null };
+  const { data, error } = await supabase.from(TABLES.UNITS).select("id").in("plan_id", planIds);
+  return { data: data?.map((row) => row.id) ?? null, error };
 }
 
 // Chặng mới luôn thêm vào cuối danh sách (thứ tự do kéo-thả quyết định).

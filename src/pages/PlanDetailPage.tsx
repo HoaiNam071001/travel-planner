@@ -71,9 +71,10 @@ import ItemFormModal from "../components/ItemFormModal";
 import PlanExpenseFormModal from "../components/PlanExpenseFormModal";
 import UnitDetailModal from "../components/UnitDetailModal";
 import ItemDetailModal from "../components/ItemDetailModal";
+import LocationDetailModal from "../components/LocationDetailModal";
 import ShareModal from "../components/plan/ShareModal";
 import { useAuth } from "../context/AuthContext";
-import type { Id, Item, LocationRow, Plan, PlanExpense, Unit, UnitType } from "../shared/types/models";
+import type { Id, Item, ItemLocation, LocationRow, Plan, PlanExpense, Unit, UnitType } from "../shared/types/models";
 import type { WriteResult } from "../services/types";
 
 type TabKey = "overview" | "build" | "schedule" | "expenses";
@@ -192,6 +193,7 @@ export default function PlanDetailPage() {
   const [expenseForm, setExpenseForm] = useState<ExpenseFormState>({ open: false, expense: null });
   const [viewingUnit, setViewingUnit] = useState<Unit | null>(null);
   const [viewingItem, setViewingItem] = useState<Item | null>(null);
+  const [viewingLocation, setViewingLocation] = useState<ItemLocation | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
   const isOwner = Boolean(plan && user && plan.user_id === user.id);
@@ -680,6 +682,7 @@ export default function PlanDetailPage() {
           onStartBuilding={() => setSearchParams({ tab: "build" })}
           onEditUnit={(unit) => setUnitForm({ open: true, unit })}
           onEditExpense={(expense) => setExpenseForm({ open: true, expense })}
+          onEditItem={(item) => setItemForm({ open: true, item, unitId: item.unit_id })}
         />
       ) : tab === "schedule" ? (
         <PlanTimeline
@@ -793,17 +796,26 @@ export default function PlanDetailPage() {
           setViewingUnit(null);
           setUnitForm({ open: true, unit });
         }}
+        onOpenItem={setViewingItem}
       />
 
       <ItemDetailModal
         open={!!viewingItem}
         item={viewingItem}
         unitName={units.find((u) => u.id === viewingItem?.unit_id)?.name ?? null}
+        planName={plan?.name}
         onClose={() => setViewingItem(null)}
         onEdit={(item) => {
           setViewingItem(null);
           setItemForm({ open: true, item, unitId: item.unit_id });
         }}
+        onOpenLocation={setViewingLocation}
+      />
+
+      <LocationDetailModal
+        open={!!viewingLocation}
+        location={viewingLocation}
+        onClose={() => setViewingLocation(null)}
       />
 
       <Modal

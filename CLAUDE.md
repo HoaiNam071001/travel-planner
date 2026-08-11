@@ -113,12 +113,17 @@ Tổng quan kế hoạch. Có đủ 2 theme sáng/tối, chọn qua `ThemeSwitch
   `StatTile` (ô số liệu, `inverse` khi đặt trên hero tối), `PageHeader` (icon gradient +
   tiêu đề + actions + hàng filter), `EmptyState`, `Field` (label + control cho form
   modal), `IconButton` (nút icon nhỏ trên card, `forwardRef` nên dùng được làm trigger
-  của `Popconfirm`/`Dropdown`). Luôn ưu tiên dùng lại thay vì viết `<button>`/`<span>` thô
-  hoặc import thẳng từ `antd`.
+  của `Popconfirm`/`Dropdown`), `MediaPreview`/`MediaViewer` (xem ảnh/video, mục
+  "Xem media" bên dưới), `MultiSelectFilter` (bộ lọc chọn-nhiều có search + phân trang,
+  mục "Bộ lọc chọn nhiều" bên dưới). Luôn ưu tiên dùng lại thay vì viết
+  `<button>`/`<span>` thô hoặc import thẳng từ `antd`.
 - `src/shared/hooks/` — hook dùng chung: `useDragSensors` (sensor dnd-kit, xem mục
   "Drag & drop"), `useMediaQuery`/`useIsCompact` (chỉ dùng khi kích thước phải vào **tính
   toán** — vd bề rộng cột nhãn gantt tham gia công thức pixel↔thời gian; còn lại cứ dùng
   breakpoint của Tailwind trong `className`).
+- `src/shared/utils/escapeLike.ts` — `escapeLike()`, escape `%`/`_` trước khi đưa vào
+  `.ilike(...)`. **Mọi** service tìm-theo-tên phải đi qua nó (locations/items/units/plans),
+  không thì gõ "50%" sẽ thành ký tự đại diện.
 - `src/shared/utils/format.ts` — **nơi duy nhất** định dạng hiển thị: `formatPrice`,
   `formatPriceShort`, `formatDate`, `formatTime`, `formatDateRange`, `formatDateTimeRange`,
   `formatDuration`, `formatDistance`, `dayCount`. Trước đây mỗi card tự viết lại
@@ -148,6 +153,16 @@ Tổng quan kế hoạch. Có đủ 2 theme sáng/tối, chọn qua `ThemeSwitch
   **Quy ước quan hệ**: `updateUnit`/`updatePlan` coi `itemIds`/`unitIds` **`undefined` =
   không đụng tới quan hệ** (chỉ sửa metadata) — dùng khi form mở từ Plan Builder, nơi việc
   gán đã làm bằng kéo-thả.
+  **Quy ước phân trang**: hàm `list*Page(...)` trả `QueryResult<PageResult<T>>`
+  (`{rows, total, hasMore}` — kiểu chung ở `src/services/types.ts`) và luôn nhận
+  `{search, offset, limit}`. Hiện có `listLocationsPage`, `listItemsPage`,
+  `listUnitsPage`, `listPlansPage`. ⚠️ `listItemsPage` **bắt buộc** sắp thêm
+  `created_at`/`id` sau `order_index`: `items.order_index` chỉ duy nhất trong 1 chặng,
+  không phá thế hoà thì `range()` trả trùng/bỏ sót dòng giữa 2 lần "tải thêm".
+  Kèm theo là bộ hàm tra cứu lẻ `listUnitsByIds`/`listPlansByIds` (lấy nhãn cho đúng
+  những dòng đang hiển thị, thay vì kéo cả bảng về) và `listUnitIdsForPlans` — lọc hoạt
+  động **theo kế hoạch** buộc phải quy về danh sách chặng trước vì `items` chỉ có
+  `unit_id` và supabase-js không viết được subquery.
 - `src/context/AuthContext.tsx` — `AuthProvider` + `useAuth()`, theo dõi session qua
   `supabase.auth.onAuthStateChange`.
 - `src/layouts/AppLayout.tsx` + `src/components/Header.tsx` + `src/components/AppSidebar.tsx`
@@ -193,6 +208,58 @@ Tổng quan kế hoạch. Có đủ 2 theme sáng/tối, chọn qua `ThemeSwitch
   regex (không gọi mạng); `src/services/mapsLink.service.ts` gọi Edge Function
   `resolve-maps-link` để theo redirect của link rút gọn `maps.app.goo.gl/...` trước, rồi mới
   parse — dùng ở `LocationFormModal` (ô "Dán link Google Maps").
+
+## Xem media (`src/shared/components/MediaPreview.tsx`)
+
+Mọi ảnh/video bấm-để-xem-to đều đi qua file này, **đừng viết `<img>` trần rồi tự làm
+lightbox**:
+
+- `MediaPreview` — bọc 1 thumbnail: nhận `sources` (mảng url hoặc `MediaItem`) + `index`,
+  render `children` (markup ảnh/video đã style sẵn) hoặc tự dựng thumbnail, kèm huy hiệu
+  kính lúp góc phải (`.hover-reveal`). Luôn `stopPropagation` vì thumbnail hay nằm trong
+  thẻ/hàng đã có `onClick` riêng — không chặn thì bấm xem ảnh sẽ mở luôn modal của thẻ cha.
+- `MediaViewer` — lightbox phủ kín màn hình, `createPortal` ra `document.body`.
+  Zoom `0.25…6` bằng nút +/−, bấm số % để về 100%, double-click bật/tắt 2×, kéo để pan
+  khi đang phóng to, mũi tên/thumbnail để chuyển ảnh. **Cố ý không dùng antd `Modal`**:
+  viewer cần phủ toàn màn hình và hay mở *đè lên* modal chi tiết đang có.
+  ⚠️ Listener bàn phím bắt ở **pha capture + `stopPropagation`** — để bubble bình thường
+  thì 1 phím Esc đóng luôn cả antd Modal bên dưới.
+- Loại media suy từ đuôi file (`mediaType`), truyền `type` khi url không có đuôi.
+
+## Bộ lọc chọn nhiều (`src/shared/components/MultiSelectFilter.tsx`)
+
+Chip mở `Popover` chứa ô search (debounce 300ms) + danh sách tick chọn + nút "Tải thêm".
+Danh sách nguồn **không tải hết một lần** — mỗi lần 1 trang qua prop
+`loadOptions({search, offset})`, và chỉ nạp khi popover đang mở.
+
+- Nhãn của mục đang chọn được cache trong 1 `Map` (ref) vì mục đó có thể không nằm trong
+  trang hiện tại — không cache thì chip hiển thị ra id thô.
+- Mỗi lần đổi từ khoá/nguồn là 1 "phiên" (`requestRef`), phản hồi của phiên cũ bị bỏ qua.
+- `reloadKey` = nguồn dữ liệu đã khác nên nạp lại từ trang đầu (trang Hoạt động truyền
+  `planIds.join(",")` vào bộ lọc chặng, vì chọn kế hoạch xong thì danh sách chặng đổi).
+
+## Chuỗi modal "xem sâu"
+
+Từ Tổng quan kế hoạch / modal chi tiết chặng đều đi được xuống tận đáy:
+**chặng → hoạt động → địa điểm → ảnh**. Cách nối: mỗi modal nhận callback `onOpen*`
+(`UnitDetailModal.onOpenItem`, `ItemDetailModal.onOpenLocation`,
+`UnitTimelineCard.onOpenItem`, `VisitedLocations.onOpenLocation`) — **không truyền = phần
+đó không bấm được**, dùng cho màn chỉ-xem. State của các modal do trang (hoặc
+`PlanOverview`) giữ, antd tự lo z-index khi chồng modal.
+
+- `ItemDetailModal.onEdit` là **optional**: mở từ màn chỉ-xem (`/p/:token`) thì bỏ đi để
+  ẩn nút Sửa.
+- `LocationDetailModal` nhận **cả** `LocationRow` đầy đủ lẫn `ItemLocation` rút gọn từ
+  join (`LocationDetailTarget`) — mở từ hoạt động thì chỉ có bản rút gọn, gọi thêm 1 vòng
+  mạng chỉ để xem nhanh là không đáng. Nút "Sửa" chỉ hiện với bản đầy đủ
+  (`asLocationRow()` kiểm tra bằng `"created_at" in location`).
+- Vì thế `ItemLocation` có thêm `description` (optional) và `SELECT` của
+  `items.service.ts`/`planExpenses.service.ts` + RPC `get_shared_plan` đều lấy cột này.
+- Bấm dòng "thời gian di chuyển" giữa 2 hoạt động ở Tổng quan mở `RouteMapModal` với
+  `kind: "leg"` (địa điểm cuối của hoạt động này → địa điểm đầu của hoạt động sau) và
+  `autoFindRoute` (chỉ 2 điểm thì chẳng có gì để chọn). ⚠️ `RouteMapModal` giữ state chọn
+  điểm bên trong nó mà `destroyOnHidden` chỉ huỷ thân modal chứ không unmount component —
+  nên `PlanOverview` truyền `key={mapModalKey}` để remount sạch mỗi khi đổi mục tiêu.
 
 ## PWA (cài được lên điện thoại, chạy offline mức app shell)
 
@@ -341,12 +408,27 @@ Edge Function):
    read-only và hiện giá trị suy ra từ khung giờ. Giá dùng `InputNumber` định dạng số
    nghìn. List hiện dạng lưới
    (`src/components/ItemCard.tsx`: ảnh bìa lấy từ địa điểm đầu tiên có ảnh, tối đa 2 badge
-   địa điểm + "+N địa điểm", chân thẻ ghi **đang thuộc chặng nào**), bấm vào thẻ mở
-   `src/components/ItemDetailModal.tsx`. Trang có hàng lọc: Tất cả / Chưa gắn chặng / theo
-   từng chặng + ô search — trả lời nhanh câu "hoạt động nào còn chưa xếp?". Lưới hỗ trợ
-   **kéo-thả sắp xếp lại** (dnd-kit `rectSortingStrategy`) lưu vào `items.order_index` qua
-   `reorderItems()`; kéo-thả **chỉ bật khi đang xem toàn bộ** (không lọc/không search), vì
-   khi lọc thì thứ tự hiển thị không phải thứ tự thật nên lưu lại sẽ sai.
+   địa điểm + "+N địa điểm", chân thẻ ghi **chặng nào · kế hoạch nào**), bấm vào thẻ mở
+   `src/components/ItemDetailModal.tsx` (từ đó bấm tiếp địa điểm → `LocationDetailModal`
+   → ảnh mở `MediaViewer`, xem mục "Chuỗi modal xem sâu").
+   - **Nhóm hiển thị**: `Segmented` 3 mức — Không nhóm / Theo kế hoạch / Theo chặng. Việc
+     gom nhóm làm ở **client trên đúng những dòng đã tải** (nhóm lớn dần theo mỗi lần tải
+     thêm), không đổi truy vấn.
+   - **Bộ lọc**: 2 `MultiSelectFilter` (kế hoạch, chặng — cả 2 đều search + phân trang
+     riêng, danh sách chặng bị giới hạn theo kế hoạch đang chọn qua `reloadKey`) + chip
+     "Chưa gắn chặng" + ô search debounce 300ms lọc ở tầng Postgres. Bộ lọc chặng nếu có
+     thì **thắng** bộ lọc kế hoạch (nó vốn đã nằm trong các kế hoạch đó); chip "Chưa gắn
+     chặng" loại trừ 2 cái kia.
+   - **Phân trang**: `listItemsPage` + `IntersectionObserver` trên ô mồi cuối lưới
+     (`ITEMS_PAGE_SIZE = 12`); mỗi lần đổi bộ lọc là 1 "phiên" (`requestRef`), phản hồi
+     của phiên cũ bị bỏ qua. Nhãn chặng/kế hoạch nạp theo nhu cầu bằng
+     `listUnitsByIds`/`listPlansByIds` vào cache dạng ref + `labelVersion` để ép render
+     lại (**đừng** quay lại kiểu tải hết `listUnits()`/`listPlans()` một lượt).
+   - Lưới hỗ trợ **kéo-thả sắp xếp lại** (dnd-kit `rectSortingStrategy`) lưu vào
+     `items.order_index` qua `reorderItems()`; kéo-thả **chỉ bật khi đang xem trọn vẹn
+     danh sách gốc** — không lọc, không nhóm, **và đã tải hết** (`!hasMore`). Thiếu vế
+     cuối thì `reorderItems()` ghi lại index 0..n cho vài chục dòng đang tải và giẫm lên
+     thứ tự của phần chưa tải.
 4. ✅ **Unit Manager** (`src/pages/UnitsPage.tsx`, hiển thị là "Chặng" — tên bảng/route/
    service vẫn giữ `units`/`unitTypes` để khớp schema) — CRUD chặng qua modal
    (`src/components/UnitFormModal.tsx`): chọn/tạo/xoá "loại" động (chip có ô "Thêm loại"
@@ -487,6 +569,9 @@ Edge Function):
   collaborator; script dùng `if exists`/`if not exists`/`or replace` nên chạy lại nhiều
   lần vẫn an toàn. Chưa chạy thì tính năng "Chia sẻ" (mời cộng tác + link xem trước công
   khai) sẽ lỗi hoàn toàn (bảng/hàm/cột chưa tồn tại).
+  Đợt sau đó `get_shared_plan` trả thêm `locations.description` (modal chi tiết địa điểm
+  mở được từ link công khai) — chưa chạy lại thì mọi thứ vẫn chạy, chỉ là địa điểm xem
+  trên link chia sẻ không có mô tả.
 - Bật Google OAuth provider thủ công trong Supabase Dashboard (xem mục "⚠️ Bước thủ công
   bắt buộc" ở trên) — bắt buộc trước khi test đăng nhập được
 - Deploy Edge Function `resolve-maps-link` (xem mục "⚠️ Bước thủ công bắt buộc" thứ 2 ở

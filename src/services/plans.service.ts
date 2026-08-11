@@ -1,8 +1,12 @@
 import { supabase } from "../lib/supabaseClient";
 import { TABLES } from "../shared/constants/tables";
+import { escapeLike } from "../shared/utils/escapeLike";
 import type { Id, IsoDate, Plan } from "../shared/types/models";
 import { assignUnitsToPlan, unassignUnitsFromPlan } from "./units.service";
-import type { ListResult, QueryResult, WriteResult } from "./types";
+import type { ListResult, PageResult, QueryResult, WriteResult } from "./types";
+
+/** Danh sách nguồn của bộ lọc kế hoạch (`MultiSelectFilter`) — cuộn/tải thêm theo trang. */
+export const PLANS_PAGE_SIZE = 10;
 
 export interface PlanInput {
   name: string;
@@ -19,6 +23,45 @@ export async function listPlans(): Promise<ListResult<Plan>> {
 
 export async function getPlan(id: Id): Promise<QueryResult<Plan>> {
   return supabase.from(TABLES.PLANS).select("*").eq("id", id).single();
+}
+
+export interface ListPlansParams {
+  /** Tìm theo tên (không phân biệt hoa thường), lọc ở tầng Postgres. */
+  search?: string;
+  offset?: number;
+  limit?: number;
+}
+
+/** Kế hoạch có phân trang + tìm theo tên — dùng cho bộ lọc của trang Hoạt động. */
+export async function listPlansPage({
+  search = "",
+  offset = 0,
+  limit = PLANS_PAGE_SIZE,
+}: ListPlansParams = {}): Promise<QueryResult<PageResult<Plan>>> {
+  let query = supabase
+    .from(TABLES.PLANS)
+    .select("*", { count: "exact" })
+    .order("start_date", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  const keyword = search.trim();
+  if (keyword) query = query.ilike("name", `%${escapeLike(keyword)}%`);
+
+  const { data, error, count } = await query;
+  if (error) return { data: null, error };
+
+  const total = count ?? 0;
+  return { data: { rows: data ?? [], total, hasMore: offset + (data?.length ?? 0) < total }, error: null };
+}
+
+/**
+ * Chỉ các kế hoạch được nêu tên — trang Hoạt động dùng để lấy nhãn "chặng nào của kế
+ * hoạch nào" cho đúng những dòng đã tải, thay vì kéo cả bảng `plans` về.
+ */
+export async function listPlansByIds(ids: Id[]): Promise<ListResult<Plan>> {
+  if (!ids.length) return { data: [], error: null };
+  return supabase.from(TABLES.PLANS).select("*").in("id", ids);
 }
 
 export async function createPlan(input: PlanInput): Promise<QueryResult<Plan>> {

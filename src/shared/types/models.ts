@@ -28,8 +28,14 @@ export interface LocationRow {
   created_at: IsoDateTime;
 }
 
-/** Địa điểm đã gắn vào 1 hoạt động — chỉ lấy các cột cần cho UI. */
-export type ItemLocation = Pick<LocationRow, "id" | "name" | "lat" | "lng" | "images">;
+/**
+ * Địa điểm đã gắn vào 1 hoạt động — chỉ lấy các cột cần cho UI. `description` để
+ * optional vì payload của link xem trước công khai (RPC `get_shared_plan`) có thể tới từ
+ * bản schema cũ chưa trả cột này; UI chỉ hiện khi có.
+ */
+export type ItemLocation = Pick<LocationRow, "id" | "name" | "lat" | "lng" | "images"> & {
+  description?: string | null;
+};
 
 export interface ItemRow {
   id: Id;

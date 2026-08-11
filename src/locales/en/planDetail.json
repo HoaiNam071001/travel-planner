@@ -123,7 +123,9 @@
     "visitedLocationsEmpty": "No activities in this plan have a location yet.",
     "visitCount": "{{count}}x",
     "otherExpenses": "Other expenses",
-    "breakMinutes": "{{count}} min break"
+    "breakMinutes": "{{count}} min break",
+    "routeBetweenLocations": "Route \"{{from}}\" → \"{{to}}\"",
+    "viewLegRoute": "View route"
   },
   "expenses": {
     "title": "Other expenses",

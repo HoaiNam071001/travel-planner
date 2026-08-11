@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabaseClient";
 import { TABLES } from "../shared/constants/tables";
+import { escapeLike } from "../shared/utils/escapeLike";
 import { boundingBox, distanceMeters, type LatLng } from "../shared/utils/geo";
 import type { Id, LocationRow } from "../shared/types/models";
 import type { ListResult, QueryResult, WriteResult } from "./types";
@@ -26,11 +27,6 @@ export interface LocationsPage {
   /** Tổng số bản ghi khớp bộ lọc — dùng để biết còn trang sau không. */
   total: number;
   hasMore: boolean;
-}
-
-/** `%` và `_` là ký tự đại diện của LIKE nên phải escape để tìm đúng chữ user gõ. */
-function escapeLike(keyword: string): string {
-  return keyword.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
 /**

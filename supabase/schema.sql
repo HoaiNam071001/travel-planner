@@ -476,7 +476,8 @@ begin
     ), '[]'::jsonb),
     'locations', coalesce((
       select jsonb_agg(distinct jsonb_build_object(
-        'id', l.id, 'name', l.name, 'lat', l.lat, 'lng', l.lng, 'images', l.images
+        'id', l.id, 'name', l.name, 'lat', l.lat, 'lng', l.lng, 'images', l.images,
+        'description', l.description
       ))
       from locations l
       where l.id in (

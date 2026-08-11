@@ -1,4 +1,4 @@
-import { CalendarClock, Clock, Copy, Map, MapPin, Pencil, Sparkles, Wallet } from "lucide-react";
+import { CalendarClock, ChevronRight, Clock, Copy, Map, MapPin, Pencil, Sparkles, Wallet } from "lucide-react";
 import { useTranslation } from "../i18n/useAppTranslation";
 import Modal from "../shared/components/Modal";
 import Button from "../shared/components/Button";
@@ -17,6 +17,8 @@ export interface UnitDetailModalProps {
   onClose: () => void;
   onEdit: (unit: Unit) => void;
   onClone?: (unit: Unit) => void;
+  /** Truyền vào thì mỗi hoạt động trong chặng bấm được để mở modal chi tiết hoạt động. */
+  onOpenItem?: (item: Item) => void;
 }
 
 export default function UnitDetailModal({
@@ -27,6 +29,7 @@ export default function UnitDetailModal({
   onClose,
   onEdit,
   onClone,
+  onOpenItem,
 }: UnitDetailModalProps) {
   const { t } = useTranslation(["units", "planDetail", "common"]);
   const stats = unitStats(items, unit?.break_minutes);
@@ -97,7 +100,27 @@ export default function UnitDetailModal({
               {items.map((item, index) => {
                 const slot = schedule.find((entry) => entry.item.id === item.id);
                 return (
-                  <li key={item.id} className="rounded-xl border border-border/10 bg-surface-elevated/64 p-3">
+                  <li
+                    key={item.id}
+                    role={onOpenItem ? "button" : undefined}
+                    tabIndex={onOpenItem ? 0 : undefined}
+                    onClick={onOpenItem ? () => onOpenItem(item) : undefined}
+                    onKeyDown={
+                      onOpenItem
+                        ? (event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              onOpenItem(item);
+                            }
+                          }
+                        : undefined
+                    }
+                    className={`rounded-xl border border-border/10 bg-surface-elevated/64 p-3 ${
+                      onOpenItem
+                        ? "pressable cursor-pointer transition hover:border-primary/24 hover:bg-surface-elevated"
+                        : ""
+                    }`}
+                  >
                     <div className="flex items-start gap-2.5">
                       <span className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-[11px] font-semibold text-text-primary tnum">
                         {index + 1}
@@ -131,6 +154,7 @@ export default function UnitDetailModal({
                           </span>
                         )}
                       </div>
+                      {onOpenItem && <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-text-muted" />}
                     </div>
                   </li>
                 );

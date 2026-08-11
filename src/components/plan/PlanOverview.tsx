@@ -17,6 +17,7 @@ import { useTranslation } from "../../i18n/useAppTranslation";
 import Badge from "../../shared/components/Badge";
 import Button from "../../shared/components/Button";
 import EmptyState from "../../shared/components/EmptyState";
+import MediaPreview from "../../shared/components/MediaPreview";
 import StatTile from "../../shared/components/StatTile";
 import {
   dayCount,
@@ -36,6 +37,8 @@ import { resolveUnitRoute } from "../../services/unitRoutes.service";
 import { unitColor, type UnitColor } from "./timeline/colors";
 import { ExpenseCard } from "./PlanExpenses";
 import RouteMapModal from "./RouteMapModal";
+import ItemDetailModal from "../ItemDetailModal";
+import LocationDetailModal from "../LocationDetailModal";
 
 export interface VisitedLocation extends ItemLocation {
   visits: number;
@@ -44,6 +47,8 @@ export interface VisitedLocation extends ItemLocation {
 type MapModalState =
   | { kind: "unit"; unit: Unit; items: Item[] }
   | { kind: "connector"; fromUnit: Unit; toUnit: Unit; fromItems: Item[]; toItems: Item[] }
+  /** Đoạn đường giữa 2 hoạt động liên tiếp — mở khi bấm vào dòng "thời gian di chuyển". */
+  | { kind: "leg"; from: ItemLocation; to: ItemLocation }
   | null;
 
 export interface PlanOverviewProps {
@@ -56,6 +61,8 @@ export interface PlanOverviewProps {
   onStartBuilding: () => void;
   onEditUnit: (unit: Unit) => void;
   onEditExpense: (expense: PlanExpense) => void;
+  /** Không truyền = modal chi tiết hoạt động ở chế độ chỉ-xem (ẩn nút "Sửa"). */
+  onEditItem?: (item: Item) => void;
 }
 
 export default function PlanOverview({
@@ -66,6 +73,7 @@ export default function PlanOverview({
   onStartBuilding,
   onEditUnit,
   onEditExpense,
+  onEditItem,
 }: PlanOverviewProps) {
   const { t } = useTranslation(["planDetail"]);
   const totals = useMemo(
@@ -198,6 +206,7 @@ export default function PlanOverview({
   const modalPoints = useMemo<ItemLocation[]>(() => {
     if (!mapModal) return [];
     if (mapModal.kind === "unit") return unitLocationSequence(mapModal.items);
+    if (mapModal.kind === "leg") return [mapModal.from, mapModal.to];
     const from = unitLocationSequence(mapModal.fromItems).at(-1);
     const to = unitLocationSequence(mapModal.toItems)[0];
     return [from, to].filter((p): p is ItemLocation => Boolean(p));
@@ -207,7 +216,32 @@ export default function PlanOverview({
     ? ""
     : mapModal.kind === "unit"
       ? t("planDetail:overview.locationsInUnit", { name: mapModal.unit.name })
-      : t("planDetail:overview.routeBetweenUnits", { from: mapModal.fromUnit.name, to: mapModal.toUnit.name });
+      : mapModal.kind === "leg"
+        ? t("planDetail:overview.routeBetweenLocations", { from: mapModal.from.name, to: mapModal.to.name })
+        : t("planDetail:overview.routeBetweenUnits", { from: mapModal.fromUnit.name, to: mapModal.toUnit.name });
+
+  /* `RouteMapModal` giữ state chọn điểm/đã-tìm-đường bên trong nó, mà `destroyOnHidden`
+     của antd chỉ huỷ phần thân modal chứ không unmount component -> đổi mục tiêu mà
+     không remount thì danh sách tick vẫn là của mục tiêu cũ. Đổi `key` để remount sạch. */
+  const mapModalKey = !mapModal
+    ? "none"
+    : mapModal.kind === "unit"
+      ? `unit:${mapModal.unit.id}`
+      : mapModal.kind === "leg"
+        ? `leg:${mapModal.from.id}:${mapModal.to.id}`
+        : `connector:${mapModal.fromUnit.id}:${mapModal.toUnit.id}`;
+
+  // Modal chi tiết mở chồng từ Tổng quan: hoạt động -> địa điểm bên trong nó.
+  const [viewingItem, setViewingItem] = useState<Item | null>(null);
+  const [viewingLocation, setViewingLocation] = useState<ItemLocation | null>(null);
+
+  const unitNameByItemId = useMemo(() => {
+    const byItem = new Map<Id, string>();
+    for (const unit of planUnits) {
+      for (const item of itemsByUnit.get(unit.id) ?? []) byItem.set(item.id, unit.name);
+    }
+    return byItem;
+  }, [planUnits, itemsByUnit]);
 
   return (
     <div className="animate-fade-up space-y-6">
@@ -316,6 +350,8 @@ export default function PlanOverview({
                       onEdit={onEditUnit}
                       route={unitRoutes.get(unit.id) ?? null}
                       onViewMap={() => setMapModal({ kind: "unit", unit, items })}
+                      onOpenItem={setViewingItem}
+                      onViewLeg={(from, to) => setMapModal({ kind: "leg", from, to })}
                     />
 
                     {nextUnit && (
@@ -362,7 +398,7 @@ export default function PlanOverview({
               expensesCost={expensesCost}
               total={totals.cost}
             />
-            <VisitedLocations locations={visitedLocations} />
+            <VisitedLocations locations={visitedLocations} onOpenLocation={setViewingLocation} />
           </div>
         </div>
       )}
@@ -385,6 +421,7 @@ export default function PlanOverview({
       )}
 
       <RouteMapModal
+        key={mapModalKey}
         open={Boolean(mapModal)}
         onClose={() => setMapModal(null)}
         title={modalTitle}
@@ -392,6 +429,31 @@ export default function PlanOverview({
         route={modalRoute}
         loading={modalLoading}
         onFindRoute={handleFindRoute}
+        // Đoạn giữa 2 hoạt động chỉ có đúng 2 điểm, không có gì để chọn -> tìm đường luôn.
+        autoFindRoute={mapModal?.kind === "leg"}
+      />
+
+      <ItemDetailModal
+        open={Boolean(viewingItem)}
+        item={viewingItem}
+        unitName={viewingItem ? (unitNameByItemId.get(viewingItem.id) ?? null) : null}
+        planName={plan?.name}
+        onClose={() => setViewingItem(null)}
+        onEdit={
+          onEditItem
+            ? (item) => {
+                setViewingItem(null);
+                onEditItem(item);
+              }
+            : undefined
+        }
+        onOpenLocation={setViewingLocation}
+      />
+
+      <LocationDetailModal
+        open={Boolean(viewingLocation)}
+        location={viewingLocation}
+        onClose={() => setViewingLocation(null)}
       />
     </div>
   );
@@ -428,9 +490,23 @@ export interface UnitTimelineCardProps {
   route?: RouteResult | null;
   /** Không truyền = ẩn nút "Bản đồ" (dùng cho trang preview công khai, chỉ-xem). */
   onViewMap?: () => void;
+  /** Truyền vào thì mỗi dòng hoạt động bấm được để mở modal chi tiết hoạt động. */
+  onOpenItem?: (item: Item) => void;
+  /** Bấm vào dòng "di chuyển" giữa 2 hoạt động -> xem đoạn đường giữa 2 địa điểm. */
+  onViewLeg?: (from: ItemLocation, to: ItemLocation) => void;
 }
 
-export function UnitTimelineCard({ unit, index, color, items, onEdit, route, onViewMap }: UnitTimelineCardProps) {
+export function UnitTimelineCard({
+  unit,
+  index,
+  color,
+  items,
+  onEdit,
+  route,
+  onViewMap,
+  onOpenItem,
+  onViewLeg,
+}: UnitTimelineCardProps) {
   const { t } = useTranslation("planDetail");
   const stats = unitStats(items, unit.break_minutes);
   const range = unitRange(unit);
@@ -533,18 +609,33 @@ export function UnitTimelineCard({ unit, index, color, items, onEdit, route, onV
         </p>
       ) : (
         <ol className="divide-y divide-border/25">
-          {rows.map(({ item, start, end, inferred }, rowIndex) => (
-            <div key={item.id}>
-              <ItemTimelineRow item={item} color={color} start={start} end={end} inferred={inferred} />
-              {rowIndex < rows.length - 1 && (
-                <TransitionRow
-                  breakMinutes={unit.break_minutes}
-                  start={end}
-                  leg={transitionLegs[rowIndex] ?? null}
+          {rows.map(({ item, start, end, inferred }, rowIndex) => {
+            // Đoạn di chuyển thật sự là "địa điểm cuối của hoạt động này -> địa điểm đầu
+            // của hoạt động kế tiếp"; thiếu 1 trong 2 thì không có gì để vẽ đường.
+            const legFrom = item.locations?.at(-1) ?? null;
+            const legTo = rows[rowIndex + 1]?.item.locations?.[0] ?? null;
+
+            return (
+              <div key={item.id}>
+                <ItemTimelineRow
+                  item={item}
+                  color={color}
+                  start={start}
+                  end={end}
+                  inferred={inferred}
+                  onOpen={onOpenItem}
                 />
-              )}
-            </div>
-          ))}
+                {rowIndex < rows.length - 1 && (
+                  <TransitionRow
+                    breakMinutes={unit.break_minutes}
+                    start={end}
+                    leg={transitionLegs[rowIndex] ?? null}
+                    onViewLeg={onViewLeg && legFrom && legTo ? () => onViewLeg(legFrom, legTo) : undefined}
+                  />
+                )}
+              </div>
+            );
+          })}
         </ol>
       )}
     </article>
@@ -557,14 +648,33 @@ export interface ItemTimelineRowProps {
   start: Dayjs | null;
   end: Dayjs | null;
   inferred: boolean;
+  /** Không truyền = dòng chỉ để đọc (trang preview công khai). */
+  onOpen?: (item: Item) => void;
 }
 
-export function ItemTimelineRow({ item, color, start, end, inferred }: ItemTimelineRowProps) {
+export function ItemTimelineRow({ item, color, start, end, inferred, onOpen }: ItemTimelineRowProps) {
   const duration = formatDuration(itemDurationMinutes(item));
-  const thumb = item.locations?.find((l) => l.images?.length)?.images?.[0];
+  const gallery = item.locations?.find((l) => l.images?.length)?.images ?? [];
 
   return (
-    <li className="group flex gap-4 px-5 py-3.5 transition hover:bg-surface-elevated/42">
+    <li
+      role={onOpen ? "button" : undefined}
+      tabIndex={onOpen ? 0 : undefined}
+      onClick={onOpen ? () => onOpen(item) : undefined}
+      onKeyDown={
+        onOpen
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onOpen(item);
+              }
+            }
+          : undefined
+      }
+      className={`group flex gap-4 px-5 py-3.5 transition hover:bg-surface-elevated/42 ${
+        onOpen ? "cursor-pointer" : ""
+      }`}
+    >
       {/* Cột giờ + đường nối dọc tạo cảm giác timeline. */}
       <div className="flex w-[68px] shrink-0 flex-col items-end pt-0.5">
         {start && end ? (
@@ -621,11 +731,10 @@ export function ItemTimelineRow({ item, color, start, end, inferred }: ItemTimel
         )}
       </div>
 
-      {thumb && (
-        <img
-          src={thumb}
-          alt=""
-          className="hidden h-14 w-20 shrink-0 rounded-xl border border-border/10 object-cover transition duration-200 group-hover:shadow-card sm:block"
+      {gallery.length > 0 && (
+        <MediaPreview
+          sources={gallery}
+          className="hidden h-14 w-20 shrink-0 rounded-xl border border-border/10 transition duration-200 group-hover:shadow-card sm:block"
         />
       )}
     </li>
@@ -637,9 +746,11 @@ interface TransitionRowProps {
   start: Dayjs | null;
   /** Quãng đường tới hoạt động kế tiếp — null khi 1 trong 2 hoạt động chưa có địa điểm. */
   leg: RouteLeg | null;
+  /** Có 2 đầu địa điểm thì cả dòng bấm được để xem đoạn đường trên bản đồ. */
+  onViewLeg?: () => void;
 }
 
-function TransitionRow({ breakMinutes, start, leg }: TransitionRowProps) {
+function TransitionRow({ breakMinutes, start, leg, onViewLeg }: TransitionRowProps) {
   const { t } = useTranslation("planDetail");
   const showBreak = breakMinutes > 0 && Boolean(start);
   const showDistance = Boolean(leg && leg.distanceKm > 0.01);
@@ -648,7 +759,32 @@ function TransitionRow({ breakMinutes, start, leg }: TransitionRowProps) {
   const breakEnd = showBreak && start ? start.add(breakMinutes, "minute") : null;
 
   return (
-    <li className="flex gap-4 px-5 py-2 transition hover:bg-surface-elevated/42">
+    <li
+      role={onViewLeg ? "button" : undefined}
+      tabIndex={onViewLeg ? 0 : undefined}
+      title={onViewLeg ? t("planDetail:overview.viewLegRoute") : undefined}
+      onClick={
+        onViewLeg
+          ? (event) => {
+              event.stopPropagation();
+              onViewLeg();
+            }
+          : undefined
+      }
+      onKeyDown={
+        onViewLeg
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onViewLeg();
+              }
+            }
+          : undefined
+      }
+      className={`group/leg flex gap-4 px-5 py-2 transition hover:bg-surface-elevated/42 ${
+        onViewLeg ? "cursor-pointer" : ""
+      }`}
+    >
       <div className="flex w-[68px] shrink-0 flex-col items-end pt-0.5">
         {start && breakEnd && (
           <>
@@ -676,6 +812,12 @@ function TransitionRow({ breakMinutes, start, leg }: TransitionRowProps) {
               <RouteIcon className="h-3 w-3" />
               {formatDistance(leg.distanceKm * 1000)}
               {leg.durationMin != null && ` · ${formatDuration(leg.durationMin)}`}
+            </span>
+          )}
+          {onViewLeg && (
+            <span className="inline-flex items-center gap-1 text-primary transition group-hover/leg:underline">
+              <MapIcon className="h-3 w-3" />
+              {t("planDetail:overview.viewLegRoute")}
             </span>
           )}
         </p>
@@ -747,7 +889,14 @@ export function CostBreakdown({ planUnits, itemsByUnit, expensesCost = 0, total 
   );
 }
 
-export function VisitedLocations({ locations }: { locations: VisitedLocation[] }) {
+export function VisitedLocations({
+  locations,
+  onOpenLocation,
+}: {
+  locations: VisitedLocation[];
+  /** Truyền vào thì mỗi dòng bấm được để mở modal chi tiết địa điểm. */
+  onOpenLocation?: (location: ItemLocation) => void;
+}) {
   const { t } = useTranslation("planDetail");
   return (
     <section className="surface p-5">
@@ -756,26 +905,47 @@ export function VisitedLocations({ locations }: { locations: VisitedLocation[] }
       {locations.length === 0 ? (
         <p className="mt-4 text-xs text-text-muted">{t("planDetail:overview.visitedLocationsEmpty")}</p>
       ) : (
-        <ul className="mt-3.5 space-y-2.5">
+        <ul className="mt-3.5 space-y-1">
           {locations.map((loc) => (
-            <li key={loc.id} className="flex items-center gap-3">
-              {loc.images?.[0] ? (
-                <img
-                  src={loc.images[0]}
-                  alt=""
-                  className="h-9 w-9 shrink-0 rounded-xl border border-border/10 object-cover"
-                />
-              ) : (
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-secondary/80 text-text-muted">
-                  <MapPin className="h-4 w-4" />
-                </span>
-              )}
-              <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{loc.name}</span>
-              {loc.visits > 1 && (
-                <Badge size="sm" numeric>
-                  {t("planDetail:overview.visitCount", { count: loc.visits })}
-                </Badge>
-              )}
+            <li key={loc.id}>
+              <div
+                role={onOpenLocation ? "button" : undefined}
+                tabIndex={onOpenLocation ? 0 : undefined}
+                onClick={onOpenLocation ? () => onOpenLocation(loc) : undefined}
+                onKeyDown={
+                  onOpenLocation
+                    ? (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onOpenLocation(loc);
+                        }
+                      }
+                    : undefined
+                }
+                className={`-mx-1.5 flex items-center gap-3 rounded-xl px-1.5 py-1.5 ${
+                  onOpenLocation
+                    ? "pressable cursor-pointer transition hover:bg-surface-elevated/72"
+                    : ""
+                }`}
+              >
+                {loc.images?.[0] ? (
+                  <img
+                    src={loc.images[0]}
+                    alt=""
+                    className="h-9 w-9 shrink-0 rounded-xl border border-border/10 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-secondary/80 text-text-muted">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                )}
+                <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{loc.name}</span>
+                {loc.visits > 1 && (
+                  <Badge size="sm" numeric>
+                    {t("planDetail:overview.visitCount", { count: loc.visits })}
+                  </Badge>
+                )}
+              </div>
             </li>
           ))}
         </ul>

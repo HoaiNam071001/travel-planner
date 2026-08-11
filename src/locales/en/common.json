@@ -48,5 +48,22 @@
     "backOnline": "Back online",
     "iosTitle": "Install on iPhone / iPad",
     "iosBody": "Tap the Share button in Safari, then choose “Add to Home Screen”."
+  },
+  "media": {
+    "open": "View media",
+    "close": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset to 100%",
+    "next": "Next",
+    "previous": "Previous",
+    "counter": "{{current}}/{{total}}"
+  },
+  "filter": {
+    "searchPlaceholder": "Search...",
+    "clearAll": "Clear all",
+    "empty": "No matching options.",
+    "loadMore": "Load more",
+    "loadedCount": "{{loaded}}/{{total}}"
   }
 }

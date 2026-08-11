@@ -48,5 +48,22 @@
     "backOnline": "Đã có mạng trở lại",
     "iosTitle": "Cài lên iPhone / iPad",
     "iosBody": "Bấm nút Chia sẻ ở thanh Safari, rồi chọn “Thêm vào MH chính”."
+  },
+  "media": {
+    "open": "Xem ảnh/video",
+    "close": "Đóng",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "reset": "Về 100%",
+    "next": "Ảnh sau",
+    "previous": "Ảnh trước",
+    "counter": "{{current}}/{{total}}"
+  },
+  "filter": {
+    "searchPlaceholder": "Tìm...",
+    "clearAll": "Bỏ chọn hết",
+    "empty": "Không có lựa chọn nào khớp.",
+    "loadMore": "Tải thêm",
+    "loadedCount": "{{loaded}}/{{total}}"
   }
 }

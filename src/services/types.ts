@@ -18,3 +18,14 @@ export interface ListResult<T> {
 export interface WriteResult {
   error: ServiceError | null;
 }
+
+/**
+ * 1 trang dữ liệu — hình dạng chung cho mọi danh sách có phân trang / "tải thêm"
+ * (địa điểm, hoạt động, và các danh sách nguồn của bộ lọc kế hoạch/chặng).
+ */
+export interface PageResult<T> {
+  rows: T[];
+  /** Tổng số bản ghi khớp bộ lọc (không phải số dòng của trang này). */
+  total: number;
+  hasMore: boolean;
+}

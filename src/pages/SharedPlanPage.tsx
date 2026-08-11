@@ -6,16 +6,22 @@ import { dayCount, formatDateRange, formatDuration, formatPrice, formatPriceShor
 import { groupItemsByUnit, planTotals } from "../shared/utils/planStats";
 import { unitColor } from "../components/plan/timeline/colors";
 import { CostBreakdown, UnitTimelineCard, VisitedLocations, type VisitedLocation } from "../components/plan/PlanOverview";
+import ItemDetailModal from "../components/ItemDetailModal";
+import LocationDetailModal from "../components/LocationDetailModal";
 import Badge from "../shared/components/Badge";
 import EmptyState from "../shared/components/EmptyState";
 import StatTile from "../shared/components/StatTile";
-import type { Id } from "../shared/types/models";
+import type { Id, Item, ItemLocation } from "../shared/types/models";
 
 export default function SharedPlanPage() {
   const { token } = useParams<{ token: string }>();
   const [payload, setPayload] = useState<SharedPlanPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Xem chi tiết hoạt động/địa điểm ngay trên link công khai — chỉ-xem, không truyền
+  // onEdit nên 2 modal này không hiện nút sửa.
+  const [viewingItem, setViewingItem] = useState<Item | null>(null);
+  const [viewingLocation, setViewingLocation] = useState<ItemLocation | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -137,6 +143,7 @@ export default function SharedPlanPage() {
                       index={index}
                       color={unitColor(index)}
                       items={itemsByUnit.get(unit.id) ?? []}
+                      onOpenItem={setViewingItem}
                     />
                   ))}
                 </div>
@@ -148,13 +155,28 @@ export default function SharedPlanPage() {
                     expensesCost={payload.expensesTotal}
                     total={totals.cost}
                   />
-                  <VisitedLocations locations={visitedLocations} />
+                  <VisitedLocations locations={visitedLocations} onOpenLocation={setViewingLocation} />
                 </div>
               </div>
             )}
           </div>
         )}
       </div>
+
+      <ItemDetailModal
+        open={!!viewingItem}
+        item={viewingItem}
+        unitName={payload?.units.find((u) => u.id === viewingItem?.unit_id)?.name ?? null}
+        planName={payload?.plan.name}
+        onClose={() => setViewingItem(null)}
+        onOpenLocation={setViewingLocation}
+      />
+
+      <LocationDetailModal
+        open={!!viewingLocation}
+        location={viewingLocation}
+        onClose={() => setViewingLocation(null)}
+      />
     </div>
   );
 }

@@ -4,8 +4,13 @@
   "create": "Thêm hoạt động",
   "searchPlaceholder": "Tìm hoạt động...",
   "filters": {
-    "all": "Tất cả ({{count}})",
-    "unassigned": "Chưa gắn chặng ({{count}})"
+    "plans": "Kế hoạch",
+    "units": "Chặng",
+    "searchPlans": "Tìm kế hoạch...",
+    "searchUnits": "Tìm chặng...",
+    "unassignedShort": "Chưa gắn chặng",
+    "noPlan": "Chưa gắn kế hoạch",
+    "clear": "Xoá lọc"
   },
   "warnings": {
     "missingLocations": "Chưa có địa điểm nào. Thêm địa điểm ở trang Địa điểm để gắn vào hoạt động."
@@ -30,11 +35,30 @@
     "delete": "Xoá",
     "deleteTitle": "Xoá hoạt động này?",
     "moreLocations": "+{{count}} địa điểm",
-    "noUnit": "Chưa gắn chặng nào"
+    "noUnit": "Chưa gắn chặng nào",
+    "noPlan": "Chưa gắn kế hoạch"
   },
   "detail": {
     "unassignedUnit": "Chưa gắn chặng",
     "locationsHeading": "Địa điểm ({{count}})",
     "locationsEmpty": "Hoạt động này chưa gắn địa điểm nào."
+  },
+  "group": {
+    "none": "Không nhóm",
+    "plan": "Theo kế hoạch",
+    "unit": "Theo chặng"
+  },
+  "groups": {
+    "noUnit": "Chưa gắn chặng",
+    "noPlan": "Chặng chưa gắn kế hoạch",
+    "count": "{{count}} hoạt động"
+  },
+  "counts": {
+    "shown": "Đang xem {{loaded}}/{{total}} hoạt động"
+  },
+  "loadMore": {
+    "loading": "Đang tải thêm...",
+    "more": "Cuộn tiếp để xem thêm (mỗi lần {{size}})",
+    "done": "Đã hết danh sách."
   }
 }

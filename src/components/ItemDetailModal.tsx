@@ -1,28 +1,46 @@
-import { CalendarClock, Clock, Copy, MapPin, Pencil, Route as RouteIcon, Wallet } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronRight,
+  Clock,
+  Copy,
+  Map as MapIcon,
+  MapPin,
+  Pencil,
+  Route as RouteIcon,
+  Wallet,
+} from "lucide-react";
 import { useTranslation } from "../i18n/useAppTranslation";
 import Modal from "../shared/components/Modal";
 import Button from "../shared/components/Button";
 import Badge from "../shared/components/Badge";
+import MediaPreview from "../shared/components/MediaPreview";
 import { formatDateTimeRange, formatDuration, formatPrice } from "../shared/utils/format";
 import { itemDurationMinutes, itemRange } from "../shared/utils/schedule";
-import type { Item } from "../shared/types/models";
+import type { Item, ItemLocation } from "../shared/types/models";
 
 export interface ItemDetailModalProps {
   open: boolean;
   item: Item | null;
   unitName?: string | null;
+  /** Kế hoạch chứa chặng của hoạt động — hiện thêm 1 badge khi biết. */
+  planName?: string | null;
   onClose: () => void;
-  onEdit: (item: Item) => void;
+  /** Không truyền = ẩn nút "Sửa" (mở từ màn chỉ-xem, vd Tổng quan kế hoạch). */
+  onEdit?: (item: Item) => void;
   onClone?: (item: Item) => void;
+  /** Truyền vào thì mỗi địa điểm trong danh sách bấm được để mở modal chi tiết địa điểm. */
+  onOpenLocation?: (location: ItemLocation) => void;
 }
 
 export default function ItemDetailModal({
   open,
   item,
   unitName,
+  planName,
   onClose,
   onEdit,
   onClone,
+  onOpenLocation,
 }: ItemDetailModalProps) {
   const { t } = useTranslation(["items", "common"]);
   const duration = item ? formatDuration(itemDurationMinutes(item)) : null;
@@ -43,9 +61,11 @@ export default function ItemDetailModal({
                 {t("items:card.clone")}
               </Button>
             )}
-            <Button variant="primary" icon={<Pencil className="h-4 w-4" />} onClick={() => onEdit(item)}>
-              {t("items:card.edit")}
-            </Button>
+            {onEdit && (
+              <Button variant="primary" icon={<Pencil className="h-4 w-4" />} onClick={() => onEdit(item)}>
+                {t("items:card.edit")}
+              </Button>
+            )}
           </div>
         )
       }
@@ -71,6 +91,11 @@ export default function ItemDetailModal({
             <Badge tone={unitName ? "violet" : "neutral"} icon={RouteIcon}>
               {unitName ?? t("items:detail.unassignedUnit")}
             </Badge>
+            {planName && (
+              <Badge tone="brand" icon={MapIcon}>
+                {planName}
+              </Badge>
+            )}
           </div>
 
           {item.note && <p className="mt-4 text-sm leading-relaxed text-text-secondary">{item.note}</p>}
@@ -86,26 +111,52 @@ export default function ItemDetailModal({
           ) : (
             <ol className="space-y-2">
               {item.locations.map((loc, index) => (
-                <li key={loc.id} className="flex items-center gap-3 rounded-xl border border-border/10 bg-surface-elevated/64 p-2">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-[11px] font-semibold text-text-primary tnum">
-                    {index + 1}
-                  </span>
-                  {loc.images?.[0] ? (
-                    <img
-                      src={loc.images[0]}
-                      alt=""
-                      className="h-14 w-14 shrink-0 rounded-lg border border-border/10 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border/10 bg-surface-secondary/80 text-text-muted">
-                      <MapPin className="h-5 w-5" />
+                <li key={loc.id}>
+                  {/* Cả dòng là nút mở chi tiết địa điểm; riêng ảnh bấm vào thì mở
+                      lightbox (MediaPreview tự stopPropagation). */}
+                  <div
+                    role={onOpenLocation ? "button" : undefined}
+                    tabIndex={onOpenLocation ? 0 : undefined}
+                    onClick={onOpenLocation ? () => onOpenLocation(loc) : undefined}
+                    onKeyDown={
+                      onOpenLocation
+                        ? (event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              onOpenLocation(loc);
+                            }
+                          }
+                        : undefined
+                    }
+                    className={`flex items-center gap-3 rounded-xl border border-border/10 bg-surface-elevated/64 p-2 ${
+                      onOpenLocation
+                        ? "pressable cursor-pointer transition hover:border-primary/24 hover:bg-surface-elevated"
+                        : ""
+                    }`}
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-[11px] font-semibold text-text-primary tnum">
+                      {index + 1}
+                    </span>
+
+                    {loc.images?.length ? (
+                      <MediaPreview
+                        sources={loc.images}
+                        className="h-14 w-14 shrink-0 rounded-lg border border-border/10"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border/10 bg-surface-secondary/80 text-text-muted">
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-text-primary">{loc.name}</p>
+                      <p className="font-mono text-xs text-text-muted tnum">
+                        {loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}
+                      </p>
                     </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-text-primary">{loc.name}</p>
-                    <p className="font-mono text-xs text-text-muted tnum">
-                      {loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}
-                    </p>
+
+                    {onOpenLocation && <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />}
                   </div>
                 </li>
               ))}

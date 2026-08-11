@@ -1,9 +1,13 @@
 import { supabase } from "../lib/supabaseClient";
 import { TABLES } from "../shared/constants/tables";
+import { escapeLike } from "../shared/utils/escapeLike";
 import type { Id, IsoDateTime, Item, ItemLocation, ItemRow } from "../shared/types/models";
-import type { ListResult, QueryResult, ServiceError, WriteResult } from "./types";
+import type { ListResult, PageResult, QueryResult, ServiceError, WriteResult } from "./types";
 
-const SELECT_WITH_LOCATIONS = `*, ${TABLES.ITEM_LOCATIONS}(order_index, location:locations(id, name, lat, lng, images))`;
+/** Số hoạt động mỗi lần "tải thêm" ở trang Hoạt động. */
+export const ITEMS_PAGE_SIZE = 12;
+
+const SELECT_WITH_LOCATIONS = `*, ${TABLES.ITEM_LOCATIONS}(order_index, location:locations(id, name, lat, lng, images, description))`;
 
 /** Dạng thô trả về từ join — chỉ dùng nội bộ trước khi `normalizeItem`. */
 interface ItemWithJoin extends ItemRow {
@@ -74,6 +78,55 @@ export async function listItems(): Promise<ListResult<Item>> {
     .order("order_index", { ascending: true });
 
   return { data: data?.map(normalizeItem) ?? null, error };
+}
+
+export interface ListItemsParams {
+  /** Tìm theo tên (không phân biệt hoa thường), lọc ở tầng Postgres. */
+  search?: string;
+  /**
+   * `undefined` = không lọc theo chặng; `null` = CHỈ hoạt động chưa gắn chặng;
+   * mảng = chỉ các chặng đó (mảng rỗng thì không có gì khớp).
+   */
+  unitIds?: Id[] | null;
+  offset?: number;
+  limit?: number;
+}
+
+/**
+ * Hoạt động có phân trang + tìm theo tên + lọc theo chặng. Sắp theo `order_index` như
+ * `listItems`, nhưng thêm `created_at`/`id` làm khoá phụ: `order_index` chỉ duy nhất
+ * TRONG 1 chặng nên nếu không phá thế hoà thì phân trang bằng `range()` có thể trả trùng
+ * hoặc bỏ sót dòng giữa 2 lần tải.
+ */
+export async function listItemsPage({
+  search = "",
+  unitIds,
+  offset = 0,
+  limit = ITEMS_PAGE_SIZE,
+}: ListItemsParams = {}): Promise<QueryResult<PageResult<Item>>> {
+  if (Array.isArray(unitIds) && unitIds.length === 0) {
+    return { data: { rows: [], total: 0, hasMore: false }, error: null };
+  }
+
+  let query = supabase
+    .from(TABLES.ITEMS)
+    .select<string, ItemWithJoin>(SELECT_WITH_LOCATIONS, { count: "exact" })
+    .order("order_index", { ascending: true })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(offset, offset + limit - 1);
+
+  const keyword = search.trim();
+  if (keyword) query = query.ilike("name", `%${escapeLike(keyword)}%`);
+  if (unitIds === null) query = query.is("unit_id", null);
+  else if (unitIds) query = query.in("unit_id", unitIds);
+
+  const { data, error, count } = await query;
+  if (error) return { data: null, error };
+
+  const rows = data?.map(normalizeItem) ?? [];
+  const total = count ?? 0;
+  return { data: { rows, total, hasMore: offset + rows.length < total }, error: null };
 }
 
 function firstError(results: WriteResult[]): ServiceError | null {

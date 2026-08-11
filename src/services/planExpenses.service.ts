@@ -3,7 +3,7 @@ import { TABLES } from "../shared/constants/tables";
 import type { Id, IsoDateTime, PlanExpense, PlanExpenseRow } from "../shared/types/models";
 import type { ListResult, QueryResult, WriteResult } from "./types";
 
-const SELECT_WITH_LOCATION = `*, location:locations(id, name, lat, lng, images)`;
+const SELECT_WITH_LOCATION = `*, location:locations(id, name, lat, lng, images, description)`;
 
 export interface PlanExpenseInput {
   plan_id: Id;

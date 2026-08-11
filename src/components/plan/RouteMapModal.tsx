@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, MapPin, Route as RouteIcon } from "lucide-react";
 import { useTranslation } from "../../i18n/useAppTranslation";
 import Modal from "../../shared/components/Modal";
@@ -17,6 +17,8 @@ export interface RouteMapModalProps {
   route: RouteResult | null;
   loading: boolean;
   onFindRoute: (points: ItemLocation[]) => void;
+  /** Mở là tìm đường luôn — dùng khi chỉ có 2 điểm nên chẳng có gì để người dùng chọn. */
+  autoFindRoute?: boolean;
 }
 
 export default function RouteMapModal({
@@ -27,10 +29,21 @@ export default function RouteMapModal({
   route,
   loading,
   onFindRoute,
+  autoFindRoute = false,
 }: RouteMapModalProps) {
   const { t } = useTranslation("planDetail");
   const [selectedIds, setSelectedIds] = useState<Set<Id>>(() => new Set(points.map((p) => p.id)));
   const [fetchedIds, setFetchedIds] = useState<Set<Id> | null>(null);
+  const autoFetchedRef = useRef(false);
+
+  // Chỉ bắn 1 lần cho mỗi lần mở (component được remount theo `key` khi đổi mục tiêu,
+  // xem PlanOverview) — không thì mỗi lần re-render lại gọi ORS thêm 1 lượt.
+  useEffect(() => {
+    if (!open || !autoFindRoute || autoFetchedRef.current || points.length < 2) return;
+    autoFetchedRef.current = true;
+    setFetchedIds(new Set(points.map((p) => p.id)));
+    onFindRoute(points);
+  }, [open, autoFindRoute, points, onFindRoute]);
 
   const selectedPoints = points.filter((p) => selectedIds.has(p.id));
   const isStale =

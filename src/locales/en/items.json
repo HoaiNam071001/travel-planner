@@ -4,8 +4,13 @@
   "create": "Add activity",
   "searchPlaceholder": "Search activities...",
   "filters": {
-    "all": "All ({{count}})",
-    "unassigned": "Unassigned ({{count}})"
+    "plans": "Plans",
+    "units": "Segments",
+    "searchPlans": "Search plans...",
+    "searchUnits": "Search segments...",
+    "unassignedShort": "Unassigned",
+    "noPlan": "No plan yet",
+    "clear": "Clear filters"
   },
   "warnings": {
     "missingLocations": "No locations yet. Add locations from the Locations page before attaching them to activities."
@@ -30,11 +35,30 @@
     "delete": "Delete",
     "deleteTitle": "Delete this activity?",
     "moreLocations": "+{{count}} locations",
-    "noUnit": "Not assigned to a segment"
+    "noUnit": "Not assigned to a segment",
+    "noPlan": "No plan yet"
   },
   "detail": {
     "unassignedUnit": "Not assigned",
     "locationsHeading": "Locations ({{count}})",
     "locationsEmpty": "This activity has no locations yet."
+  },
+  "group": {
+    "none": "No grouping",
+    "plan": "By plan",
+    "unit": "By segment"
+  },
+  "groups": {
+    "noUnit": "Not assigned to a segment",
+    "noPlan": "Segment without a plan",
+    "count": "{{count}} activities"
+  },
+  "counts": {
+    "shown": "Showing {{loaded}}/{{total}} activities"
+  },
+  "loadMore": {
+    "loading": "Loading more...",
+    "more": "Scroll for more ({{size}} at a time)",
+    "done": "End of list."
   }
 }

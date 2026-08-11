@@ -23,19 +23,25 @@ const VISIBLE_LOCATIONS = 2;
 export interface ItemCardProps {
   item: Item;
   unitName?: string | null;
+  /** Kế hoạch chứa chặng của hoạt động — hiện ở chân thẻ cạnh tên chặng. */
+  planName?: string | null;
   onOpenDetail: (item: Item) => void;
   onEdit: (item: Item) => void;
   onClone: (item: Item) => void;
   onDelete: (id: Id) => void;
+  /** Tắt kéo-thả khi danh sách đang lọc/nhóm (thứ tự hiển thị không phải thứ tự thật). */
+  sortable?: boolean;
 }
 
 export default function ItemCard({
   item,
   unitName,
+  planName,
   onOpenDetail,
   onEdit,
   onClone,
   onDelete,
+  sortable = true,
 }: ItemCardProps) {
   const { t } = useTranslation("items");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -63,15 +69,17 @@ export default function ItemCard({
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-start gap-1">
-            <button
-              {...attributes}
-              {...listeners}
-              onClick={(e) => e.stopPropagation()}
-              className="-ml-1 mt-0.5 cursor-grab touch-none rounded p-0.5 text-text-muted transition hover:text-text-secondary active:cursor-grabbing"
-              aria-label={t("card.drag")}
-            >
-              <GripVertical className="h-4 w-4" />
-            </button>
+            {sortable && (
+              <button
+                {...attributes}
+                {...listeners}
+                onClick={(e) => e.stopPropagation()}
+                className="-ml-1 mt-0.5 cursor-grab touch-none rounded p-0.5 text-text-muted transition hover:text-text-secondary active:cursor-grabbing"
+                aria-label={t("card.drag")}
+              >
+                <GripVertical className="h-4 w-4" />
+              </button>
+            )}
             <h3 className="min-w-0 text-[15px] font-bold leading-snug text-text-primary">{item.name}</h3>
           </div>
 
@@ -122,9 +130,18 @@ export default function ItemCard({
           )}
         </div>
 
+        {/* Chân thẻ luôn trả lời "hoạt động này nằm ở chặng nào, của kế hoạch nào". */}
         <p className="mt-2.5 flex items-center gap-1.5 border-t border-border/8 pt-2.5 text-[11px] text-text-muted">
           <RouteIcon className="h-3 w-3 shrink-0" />
-          {unitName ? <span className="truncate text-text-secondary">{unitName}</span> : t("card.noUnit")}
+          {unitName ? (
+            <>
+              <span className="truncate text-text-secondary">{unitName}</span>
+              <span className="shrink-0 text-text-muted/70">·</span>
+              <span className="truncate">{planName ?? t("card.noPlan")}</span>
+            </>
+          ) : (
+            t("card.noUnit")
+          )}
         </p>
       </div>
     </div>
